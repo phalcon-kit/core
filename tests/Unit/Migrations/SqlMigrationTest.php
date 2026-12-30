@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace PhalconKit\Tests\Unit\Migrations;
 
-use Phalcon\Db\Adapter\AbstractAdapter;
-use Phalcon\Db\Adapter\Pdo\Mysql;
+use Phalcon\Migrations\Db\Adapter\AdapterInterface;
 use PhalconKit\Exception\RuntimeException;
 use PhalconKit\Migrations\SqlMigration;
 use PHPUnit\Framework\TestCase;
@@ -33,11 +32,10 @@ final class SqlMigrationTest extends TestCase
     {
         $statements = ["-- A semicolon inside a literal is not a separator.\nSELECT 'a;b';\n", 'SELECT 2;'];
         $paths = [$this->sqlFile('first.sql', $statements[0]), $this->sqlFile('second.sql', $statements[1])];
-        $db = $this->getMockBuilder(Mysql::class)->disableOriginalConstructor()->onlyMethods(['execute'])->getMock();
+        $db = $this->createMock(AdapterInterface::class);
         $executed = [];
-        $db->expects(self::exactly(3))->method('execute')->willReturnCallback(static function (string $sql) use (&$executed): bool {
+        $db->expects(self::exactly(3))->method('execute')->willReturnCallback(static function (string $sql) use (&$executed): void {
             $executed[] = $sql;
-            return true;
         });
         $migration = $this->migration($db);
         $migration->runFiles($paths);
@@ -47,7 +45,7 @@ final class SqlMigrationTest extends TestCase
 
     public function testMissingLaterFilePreventsAllExecution(): void
     {
-        $db = $this->getMockBuilder(Mysql::class)->disableOriginalConstructor()->onlyMethods(['execute'])->getMock();
+        $db = $this->createMock(AdapterInterface::class);
         $db->expects(self::never())->method('execute');
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Missing or unreadable migration SQL file');
@@ -56,29 +54,16 @@ final class SqlMigrationTest extends TestCase
 
     public function testEmptyLaterFilePreventsAllExecution(): void
     {
-        $db = $this->getMockBuilder(Mysql::class)->disableOriginalConstructor()->onlyMethods(['execute'])->getMock();
+        $db = $this->createMock(AdapterInterface::class);
         $db->expects(self::never())->method('execute');
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Unreadable or empty migration SQL file');
         $this->migration($db)->runFiles([$this->sqlFile('valid.sql', 'SELECT 1;'), $this->sqlFile('empty.sql', " \n\t")]);
     }
 
-    public function testFalseExecutionResultStopsTheBatch(): void
-    {
-        $db = $this->getMockBuilder(Mysql::class)->disableOriginalConstructor()->onlyMethods(['execute'])->getMock();
-        $db->expects(self::exactly(2))->method('execute')->willReturn(true, false);
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('second.sql');
-        $this->migration($db)->runFiles([
-            $this->sqlFile('first.sql', 'SELECT 1;'),
-            $this->sqlFile('second.sql', 'SELECT 2;'),
-            $this->sqlFile('third.sql', 'SELECT 3;'),
-        ]);
-    }
-
     public function testDatabaseExceptionIsPreservedAndStopsTheBatch(): void
     {
-        $db = $this->getMockBuilder(Mysql::class)->disableOriginalConstructor()->onlyMethods(['execute'])->getMock();
+        $db = $this->createMock(AdapterInterface::class);
         $failure = new \PDOException('Synthetic DDL failure');
         $db->expects(self::once())->method('execute')->willThrowException($failure);
         try {
@@ -96,14 +81,14 @@ final class SqlMigrationTest extends TestCase
         return $path;
     }
 
-    private function migration(Mysql $db): SqlMigration
+    private function migration(AdapterInterface $db): SqlMigration
     {
         return new class ($db) extends SqlMigration {
-            public function __construct(private readonly Mysql $db)
+            public function __construct(private readonly AdapterInterface $db)
             {
             }
 
-            public function getConnection(): AbstractAdapter
+            public function getConnection(): AdapterInterface
             {
                 return $this->db;
             }

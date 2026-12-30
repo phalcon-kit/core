@@ -18,6 +18,7 @@ use League\Csv\CannotInsertRecord;
 use League\Csv\CharsetConverter;
 use League\Csv\Exception as CsvException;
 use League\Csv\InvalidArgument as CsvInvalidArgument;
+use League\Csv\Quoting;
 use League\Csv\Writer;
 use Phalcon\Http\ResponseInterface;
 use PhalconKit\Exception\HttpException;
@@ -347,11 +348,14 @@ trait Export
             CharsetConverter::addTo($csv, 'UTF-8', 'UTF-8');
         }
 
-        if ($necessaryEnclosure) {
-            $csv->necessaryEnclosure();
+        // League CSV 9.30 replaces the enclosure methods with setQuoting().
+        // Applications can still install an older version.
+        // @phpstan-ignore function.alreadyNarrowedType
+        if (method_exists($csv, 'setQuoting')) {
+            $csv->setQuoting($necessaryEnclosure ? Quoting::Minimal : Quoting::All);
         }
         else {
-            $csv->forceEnclosure();
+            $csv->{$necessaryEnclosure ? 'necessaryEnclosure' : 'forceEnclosure'}();
         }
 
         if (isset($enclosure)) {

@@ -349,13 +349,13 @@ final class ServiceProviderTest extends AbstractUnit
             $cases[] = [
                 429,
                 '{"error":{"message":"Rate limit","type":"rate_limit_error","code":"rate_limit"}}',
-                $streamed ? ErrorException::class : RateLimitException::class,
+                RateLimitException::class,
                 $streamed,
             ];
             $cases[] = [
                 500,
                 '{"error":{"message":"Synthetic server error","type":"server_error","code":"server_error"}}',
-                $streamed ? TransporterException::class : ServerException::class,
+                ServerException::class,
                 $streamed,
             ];
             $cases[] = [400, 'invalid-json', UnserializableResponse::class, $streamed];

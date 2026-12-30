@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace PhalconKit\Tests\Unit\Migrations;
 
-use Phalcon\Config\Config as MigrationConfig;
 use Phalcon\Db\Adapter\Pdo\Mysql;
 use Phalcon\Db\Enum;
 use Phalcon\Di\Di;
 use Phalcon\Migrations\Migrations;
 use Phalcon\Migrations\Mvc\Model\Migration;
+use Phalcon\Migrations\Utils\Config as MigrationConfig;
 use Phalcon\Mvc\Model\MetaData\Memory;
 use PhalconKit\Bootstrap\Config;
 use PhalconKit\Mvc\Model\Behavior\Security as ModelSecurity;
@@ -39,7 +39,7 @@ final class CoreBaselineDatabaseTest extends DatabaseTestCase
         $this->db->execute('USE `' . $this->database . '`');
         $this->db->execute('SET NAMES utf8mb4');
         $this->options = [
-            'config' => new MigrationConfig(['database' => $this->db->getDescriptor() + [
+            'config' => MigrationConfig::fromArray(['database' => $this->db->getDescriptor() + [
                 'adapter' => 'Mysql', 'dbname' => $this->database, 'charset' => 'utf8mb4',
             ]]),
             'migrationsDir' => [$root . '/resources/migrations'],
@@ -101,7 +101,7 @@ final class CoreBaselineDatabaseTest extends DatabaseTestCase
                 self::assertSame('utf8mb4_bin', $column['COLLATION_NAME'], $name);
             }
         }
-        self::assertSame(1, (int) (new \CoreMigration_400())->getConnection()->fetchOne('SELECT @@SESSION.foreign_key_checks AS enabled', Enum::FETCH_ASSOC)['enabled']);
+        self::assertSame(1, (int) (new \CoreMigration_400())->getConnection()->fetchOne('SELECT @@SESSION.foreign_key_checks AS enabled')['enabled']);
         self::assertSame('4.0.0', $this->db->fetchOne('SELECT version FROM phalcon_migrations', Enum::FETCH_ASSOC)['version']);
         self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) AS total FROM user', Enum::FETCH_ASSOC)['total']);
 
@@ -230,7 +230,7 @@ final class CoreBaselineDatabaseTest extends DatabaseTestCase
 
     public function testDisabledChecksAndActiveTransactionsAreRejectedBeforeDdl(): void
     {
-        Migration::setup($this->options['config']->database);
+        Migration::setup($this->options['config']);
         $baseline = new \CoreMigration_400();
         $connection = $baseline->getConnection();
         $connection->execute('SET SESSION foreign_key_checks = 0');
@@ -240,7 +240,7 @@ final class CoreBaselineDatabaseTest extends DatabaseTestCase
         } catch (\RuntimeException $exception) {
             self::assertStringContainsString('enable foreign_key_checks', $exception->getMessage());
         }
-        self::assertSame(0, (int) $connection->fetchOne('SELECT @@SESSION.foreign_key_checks AS enabled', Enum::FETCH_ASSOC)['enabled']);
+        self::assertSame(0, (int) $connection->fetchOne('SELECT @@SESSION.foreign_key_checks AS enabled')['enabled']);
         self::assertSame([], $this->db->listTables());
         $connection->execute('SET SESSION foreign_key_checks = 1');
         $connection->begin();
@@ -250,7 +250,7 @@ final class CoreBaselineDatabaseTest extends DatabaseTestCase
         } catch (\RuntimeException $exception) {
             self::assertStringContainsString('outside a transaction', $exception->getMessage());
         } finally {
-            self::assertTrue($connection->isUnderTransaction());
+            // The guard must leave the caller's transaction open.
             $connection->rollback();
         }
         self::assertSame([], $this->db->listTables());

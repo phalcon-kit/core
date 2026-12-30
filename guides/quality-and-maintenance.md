@@ -132,8 +132,7 @@ CI supplies `PHALCONKIT_TEST_DB_HOST=127.0.0.1` for its MySQL service. Existing
 `PHALCONKIT_BOOLEAN_TEST_HOST` commands remain supported by their original tests.
 Without an opt-in setting, these tests skip in the lightweight local suite.
 
-The baseline tests use the development `phalcon/migrations` dependency and its
-PHP 8.5 nullable-type compatibility patch. They inspect all retained tables and
+The baseline tests use the development `phalcon/migrations` dependency. They inspect all retained tables and
 foreign keys, save real Core models, exercise nested transaction rollback, and
 verify existing schema/history rejection. Core's migration scripts call the
 local `vendor/bin/phalcon-migrations` executable; global DevTools are unnecessary.

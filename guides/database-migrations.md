@@ -10,7 +10,7 @@ The App skeleton already declares `phalcon/migrations` as a development
 dependency. Other applications can install it with:
 
 ```shell
-composer require --dev phalcon/migrations:^3.0.1
+composer require --dev phalcon/migrations:^5.0
 ```
 
 Keep migration tooling available in the environment that runs deployments;
@@ -136,25 +136,33 @@ Add a new migration for each schema change, review its data impact, and test it
 against a representative disposable database. Do not run a fresh-install baseline
 on a populated application schema. A package update does not alter your tables.
 
-## PHP 8.5 Tool Compatibility
+## Migration Runner Versions
 
-The current `phalcon/migrations` 3.0.1 release still declares some nullable
-parameters implicitly. Core ships a type-only compatibility patch at
-`patches/phalcon-migrations-php85.patch` and applies it in its development/CI
-installation. It adds explicit `?` types without changing migration behavior.
-Deprecation reporting remains enabled in Core's tests.
+Core supports `phalcon/migrations` 5 and still runs on 3.0.1. Use version 5: the
+older versions need a `nette/php-generator` release with open security
+advisories. To move an application from 3.x:
 
-The matching App 4.x skeleton configures Composer Patches, keeps reviewed
-patch copies in its own `patches/` directory, and commits `patches.lock.json`.
-Fresh development installs apply them automatically.
+1. Return an array from `devtools.php`. Both versions accept it; version 5 stops
+   with "Cannot load database configuration" when it receives an object:
 
-For a custom application, copy the reviewed patch from
-`vendor/phalcon-kit/core/patches/phalcon-migrations-php85.patch` into the app's
-versioned `patches/` directory. Register that local copy in its Composer patch
-configuration, refresh the patch lock, and reinstall the migration dependency. Preserve the
-application's existing patch configuration; paths in Core's own `composer.json`
-are relative to the Core checkout, not the application root. Check the patch
-against the installed migration version before upgrading the tool.
+   ```php
+   return (new Devtools($config->toArray()))->toArray();
+   ```
+
+2. Require `phalcon/migrations:^5.0`, and remove the
+   `phalcon-migrations-php85.patch` entry from your Composer patches. Version 5
+   does not need it. Run `composer patches-relock`.
+3. If you copied Core's `4.0.0/core.php` baseline, copy the file again from Core
+   4.2.1 or later. The previous copy works only on 3.x. Databases that already
+   recorded `4.0.0` do not run it again.
+4. Check migrations that call `$this->getConnection()`. Version 5 returns its own
+   adapter: `fetchOne()` and `fetchAll()` take bound values as second argument
+   instead of a fetch mode, `execute()` returns nothing, and `listTables()` needs
+   the schema name.
+5. Run `./scripts/migration-list.sh`. Every applied version must still show `Y`.
+
+Core keeps `patches/phalcon-migrations-php85.patch` for applications that stay on
+3.0.1.
 
 The SQL helper itself is optional: applications may keep their existing
 Phalcon migration classes and use the new base only for migrations that benefit

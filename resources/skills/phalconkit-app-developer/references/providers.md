@@ -498,7 +498,7 @@ after changing either value.
 
 | Provider | Service | Config | Usage |
 | --- | --- | --- | --- |
-| `Mailer` | `mailer` | `mailer` | Incubator mailer manager with mail/sendmail/smtp drivers. Use `$this->mailer` for application emails and keep recipients/sender defaults in config. |
+| `Mailer` | `mailer` | `mailer` | Incubator mailer manager (bundled with Core, on PHPMailer 7) with the `sendmail` and `smtp` drivers. Use `$this->mailer` for application emails and keep recipients/sender defaults in config. |
 | `Imap` | `imap` | `imap` | IMAP mailbox client. Use `$this->imap` to read mailbox messages and attachments. |
 | `FileSystem` | `fileSystem` | `fileSystem`, `app.dir.root` | Flysystem filesystem. Current provider registers a local filesystem rooted at config/app root; use `$this->fileSystem->read($path)` and `$this->fileSystem->write($path, $contents)`. |
 | `Aws` | `aws` | `aws` | AWS SDK. Use `$this->aws->createS3()` or other SDK factory methods after credentials/region are configured. |

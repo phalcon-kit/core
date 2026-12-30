@@ -131,6 +131,17 @@ that folder, for example `storage/cache/annotationsapp_models_user.php`. Delete
 those files. To read PHP attributes instead of docblocks, set
 `ANNOTATIONS_READER=Phalcon\Annotations\AttributesReader`.
 
+### Check Mail And Migration Packages
+
+Core 4.2.1 requires PHPMailer 7, because every 6.x release has open security
+advisories. The mailer classes keep their names and behavior, and Core now ships
+them in place of `phalcon/incubator-mailer`.
+
+- If your application requires `phpmailer/phpmailer` itself, allow `^7.5.2`.
+- If you extend `PHPMailer`, declare `lang()` and `setLanguage()` as static.
+- If you use `phalcon/migrations`, move to version 5 with the steps in
+  [Migration Runner Versions](../database-migrations.md#migration-runner-versions).
+
 ## Verify
 
 - `php -r 'echo phpversion("phalcon");'` reports 5.25 in each runtime, and
@@ -139,6 +150,7 @@ those files. To read PHP attributes instead of docblocks, set
   response is a validation error, not a database error.
 - Delete the compiled Volt templates and load a page for each template.
 - Sign in, reload, and sign out with your configured session driver.
+- Send one test email with your configured mail driver.
 - Run your test suite and restart each worker once.
 
 ## Rollback

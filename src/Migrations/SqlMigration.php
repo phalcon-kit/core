@@ -58,8 +58,11 @@ abstract class SqlMigration extends Migration
             }
             $statements[] = $statement;
         }
+        // phalcon/migrations 3 returns a boolean; 4 and later return nothing and throw.
+        /** @var callable(string): mixed $execute */
+        $execute = [$this->getConnection(), 'execute'];
         foreach ($statements as $index => $statement) {
-            if (!$this->getConnection()->execute($statement)) {
+            if ($execute($statement) === false) {
                 throw new RuntimeException('Migration SQL execution failed: ' . $paths[$index]);
             }
         }

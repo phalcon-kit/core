@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Phalcon\Db\Enum;
 use PhalconKit\Migrations\SqlMigration;
 
 /**
@@ -34,22 +33,24 @@ final class CoreMigration_400 extends SqlMigration
     public function morph(): void
     {
         $connection = $this->getConnection();
-        if ($connection->getDialectType() !== 'mysql') {
+        if (!$this->isMysql($connection)) {
             throw new RuntimeException('The Core 4 baseline requires MySQL or MariaDB.');
         }
-        if ($connection->isUnderTransaction()) {
+        if ($this->isUnderTransaction($connection)) {
             throw new RuntimeException('Run the Core 4 baseline outside a transaction; MySQL DDL commits implicitly.');
         }
-        $state = $connection->fetchOne('SELECT DATABASE() AS db, @@SESSION.foreign_key_checks AS fk', Enum::FETCH_ASSOC);
+        $state = $connection->fetchOne('SELECT DATABASE() AS db, @@SESSION.foreign_key_checks AS fk');
         if (empty($state['db']) || (int) $state['fk'] !== 1) {
             throw new RuntimeException('Select a fresh database and enable foreign_key_checks before installing Core 4.');
         }
-        $tables = $connection->listTables();
+        $tables = array_column($connection->fetchAll(
+            'SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME'
+        ), 'name');
         if (array_diff($tables, ['phalcon_migrations']) !== []) {
             throw new RuntimeException('The Core 4 baseline requires an empty database; preserve existing schemas and use application-owned upgrade migrations.');
         }
         if (in_array('phalcon_migrations', $tables, true)) {
-            $history = $connection->fetchOne('SELECT COUNT(*) AS total FROM `phalcon_migrations`', Enum::FETCH_ASSOC);
+            $history = $connection->fetchOne('SELECT COUNT(*) AS total FROM `phalcon_migrations`');
             if ((int) $history['total'] !== 0) {
                 throw new RuntimeException('The Core 4 baseline cannot replace existing migration history.');
             }
@@ -72,6 +73,31 @@ final class CoreMigration_400 extends SqlMigration
     public function down(): void
     {
         throw new RuntimeException('The Core 4 baseline has no destructive rollback; restore a backup or use an application-owned migration.');
+    }
+
+    /** phalcon/migrations 3 gives a Phalcon adapter; 4 and later give their own adapter. */
+    private function isMysql(object $connection): bool
+    {
+        return method_exists($connection, 'getDialectType')
+            ? $connection->getDialectType() === 'mysql'
+            : $connection->getConnection()->getDriverName() === 'mysql';
+    }
+
+    /** The adapter of phalcon/migrations 4 and later has no transaction state, but PDO refuses a second begin. */
+    private function isUnderTransaction(object $connection): bool
+    {
+        if (method_exists($connection, 'isUnderTransaction')) {
+            return $connection->isUnderTransaction();
+        }
+
+        try {
+            $connection->begin();
+        } catch (PDOException) {
+            return true;
+        }
+        $connection->rollback();
+
+        return false;
     }
 
     /** @return list<string> One CREATE TABLE statement per file, in dependency order. */

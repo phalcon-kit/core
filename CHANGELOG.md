@@ -25,6 +25,18 @@ release notes.
 - Follow the `phalcon.orm.enable_literals` ini value in `Model::setup()`. The
   PHQL parser gives the runtime setting priority since Phalcon 5.24, so the
   previous fixed `true` would have re-enabled literals disabled in `php.ini`.
+- Move the development migration runner to `phalcon/migrations` 5.
+  `SqlMigration` and the Core baseline run on both 3.x and 5.x.
+
+### Security
+
+- Require PHPMailer `^7.5.2`. Every 6.x release has open advisories, and
+  `phalcon/incubator-mailer` 3.0.0 allows only 6.x, so Core now ships its two
+  classes under their original names and replaces the package.
+- Require `vlucas/phpdotenv` `^5.8.1`, and patched versions of the optional
+  `guzzlehttp/guzzle` and `openai-php/client` packages. `openai-php/client`
+  0.22 throws `RateLimitException` and `ServerException` for streamed requests
+  too; before, they raised `ErrorException` and `TransporterException`.
 
 ### Added
 
@@ -48,6 +60,7 @@ release notes.
   folder. Without a trailing slash, the files were written next to it.
 - Report a scalar assigned to a belongs-to relation with
   `InvalidArgumentException` instead of a `TypeError`.
+- Avoid a deprecation notice in CSV exports with `league/csv` 9.30 and later.
 - Avoid an "undefined property eventsManager" notice on Phalcon 5.24+ when
   behaviors are attached to a controller whose container has no events manager.
 
