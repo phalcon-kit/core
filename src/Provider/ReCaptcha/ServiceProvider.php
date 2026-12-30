@@ -34,6 +34,8 @@ class ServiceProvider extends AbstractServiceProvider
      * `reCaptcha.secret` must be a non-empty string; the string `"0"` is valid.
      * A custom `reCaptcha.requestMethod` must implement ReCaptcha's typed
      * RequestMethod interface. Resolving the service validates its options.
+     * The expected hostname, APK package name, and action are only checked when
+     * they are configured; `null` and an empty string both mean "not configured".
      *
      * @throws \RuntimeException When the service is resolved without a secret.
      */
@@ -50,9 +52,24 @@ class ServiceProvider extends AbstractServiceProvider
             $requestMethod = $options['requestMethod'] ?? null;
             
             $reCaptcha = new \ReCaptcha\ReCaptcha($secret ?? '', $requestMethod);
-            $reCaptcha->setExpectedHostname($options['expectedHostname'] ?? '');
-            $reCaptcha->setExpectedApkPackageName($options['expectedApkPackageName'] ?? '');
-            $reCaptcha->setExpectedAction($options['expectedAction'] ?? '');
+
+            // ReCaptcha rejects every token when an expected value is an empty string.
+            $expectedHostname = $options['expectedHostname'] ?? '';
+            if ($expectedHostname !== '') {
+                $reCaptcha->setExpectedHostname($expectedHostname);
+            }
+
+            $expectedApkPackageName = $options['expectedApkPackageName'] ?? '';
+            if ($expectedApkPackageName !== '') {
+                /** @psalm-suppress DeprecatedMethod Keep the setting until google/recaptcha 3.0 removes it. */
+                $reCaptcha->setExpectedApkPackageName($expectedApkPackageName);
+            }
+
+            $expectedAction = $options['expectedAction'] ?? '';
+            if ($expectedAction !== '') {
+                $reCaptcha->setExpectedAction($expectedAction);
+            }
+
             $reCaptcha->setScoreThreshold($options['scoreThreshold'] ?? 0.5);
             
             return $reCaptcha;

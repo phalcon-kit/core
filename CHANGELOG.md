@@ -27,6 +27,9 @@ release notes.
   previous fixed `true` would have re-enabled literals disabled in `php.ini`.
 - Move the development migration runner to `phalcon/migrations` 5.
   `SqlMigration` and the Core baseline run on both 3.x and 5.x.
+- Raise the optional `google/recaptcha` (`^2.5`), `league/oauth2-client`
+  (`^2.10.1`), `league/oauth2-facebook` (`^2.3.0`), and `spatie/array-to-xml`
+  (`^3.4.11`) packages, and update the pinned GitHub Actions.
 
 ### Security
 
@@ -54,6 +57,9 @@ release notes.
 - Keep the caller's transaction open when a related value is rejected during a
   save. Phalcon 5.24 rolls back after an exception, and Core rolled back once
   more before throwing.
+- Accept valid reCAPTCHA tokens when the expected hostname, APK package name, or
+  action is not configured. The provider passed an empty string, which
+  `google/recaptcha` treats as a mismatch.
 - Pass `storageDir` to the stream cache driver. The previous `cacheDir` key made
   `CACHE_DRIVER=stream` fail with "The 'storageDir' must be specified".
 - Write stream annotation files inside `ANNOTATIONS_STREAM_DIR` and create the

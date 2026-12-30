@@ -75,6 +75,25 @@ final class ReCaptchaCompatibilityTest extends AbstractUnit
         }
     }
 
+    public function testUnconfiguredExpectationsAreNotChecked(): void
+    {
+        $names = ['expectedHostname', 'expectedApkPackageName', 'expectedAction'];
+        foreach ([null, ''] as $unset) {
+            $cases = [array_fill_keys($names, $unset)];
+            foreach ($names as $name) {
+                $cases[] = [$name => $unset];
+            }
+
+            foreach ($cases as $options) {
+                $di = $this->createDi($this->transport($this->validResponse(), new ArrayObject()), $options);
+                $response = $di->getShared('reCaptcha')->verify('synthetic-token');
+
+                self::assertSame([], $response->getErrorCodes(), json_encode($options, JSON_THROW_ON_ERROR));
+                self::assertTrue($response->isSuccess());
+            }
+        }
+    }
+
     public function testMissingScoreFailsEvenWithZeroThreshold(): void
     {
         $requests = new ArrayObject();
