@@ -120,12 +120,18 @@ trait Behavior
 
     protected function getOrCreateEventsManager(): EventsManagerContract
     {
-        $eventsManager = $this->getEventsManager();
+        $di = $this->getDI();
+
+        // The native getter raises a notice when neither the controller nor the
+        // container has a manager. An overridden getter is always used.
+        $canReadManager = property_exists($this, 'eventsManager')
+            || $di->has('eventsManager')
+            || !(new \ReflectionMethod($this, 'getEventsManager'))->getDeclaringClass()->isInternal();
+        $eventsManager = $canReadManager ? $this->getEventsManager() : null;
         if ($eventsManager instanceof EventsManagerContract) {
             return $eventsManager;
         }
 
-        $di = $this->getDI();
         if ($di->has('eventsManager')) {
             $eventsManager = $di->getShared('eventsManager');
         }

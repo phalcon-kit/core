@@ -122,7 +122,9 @@ Rules:
 ## Debug
 
 The debug provider and config can render exceptions with selected context.
-Core debug config includes a blacklist for common secret names.
+Core debug config includes a blacklist for common secret names. A listed key is
+removed at every depth of the request and server data. The page also shows the
+previous exceptions of the reported one.
 
 Rules:
 

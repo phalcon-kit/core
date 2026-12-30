@@ -13,8 +13,13 @@ declare(strict_types=1);
 
 namespace PhalconKit\Provider\Annotations;
 
+use Phalcon\Annotations\Adapter\AdapterInterface;
 use Phalcon\Annotations\Adapter\Memory;
+use Phalcon\Annotations\Adapter\Stream;
+use Phalcon\Annotations\Reader;
+use Phalcon\Annotations\ReaderInterface;
 use PhalconKit\Di\DiInterface;
+use PhalconKit\Exception\ConfigurationException;
 use PhalconKit\Provider\AbstractServiceProvider;
 
 /**
@@ -24,6 +29,7 @@ use PhalconKit\Provider\AbstractServiceProvider;
  * `annotations.default`, and `annotations.drivers.<driver>`. The memory
  * adapter is used when no adapter is configured, matching Phalcon's lightweight
  * default for applications that do not need persistent annotation caching.
+ * `annotations.default.reader` selects the docblock or the attributes reader.
  */
 class ServiceProvider extends AbstractServiceProvider
 {
@@ -48,7 +54,45 @@ class ServiceProvider extends AbstractServiceProvider
                 $adapter = Memory::class;
             }
 
-            return new $adapter($options);
+            if (is_a($adapter, Stream::class, true)) {
+                $options['annotationsDir'] = self::prepareDirectory((string)($options['annotationsDir'] ?? ''));
+            }
+
+            $annotations = new $adapter($options);
+            $reader = $options['reader'] ?? Reader::class;
+            if ($annotations instanceof AdapterInterface && $reader !== Reader::class) {
+                $annotations->setReader(self::createReader($reader));
+            }
+
+            return $annotations;
         });
+    }
+
+    /**
+     * Return the folder with the trailing separator the native adapter needs,
+     * because it joins the folder and the file name as they are.
+     *
+     * @throws ConfigurationException When the folder cannot be created.
+     */
+    private static function prepareDirectory(string $directory): string
+    {
+        $directory = rtrim($directory === '' ? '.' : $directory, '/\\') . DIRECTORY_SEPARATOR;
+        if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
+            throw new ConfigurationException('Annotations directory `' . $directory . '` cannot be created');
+        }
+
+        return $directory;
+    }
+
+    /**
+     * @throws ConfigurationException When the configured class is not an annotations reader.
+     */
+    private static function createReader(mixed $reader): ReaderInterface
+    {
+        if (!is_string($reader) || !is_a($reader, ReaderInterface::class, true)) {
+            throw new ConfigurationException('Annotations reader must be a class that implements `' . ReaderInterface::class . '`');
+        }
+
+        return new $reader();
     }
 }

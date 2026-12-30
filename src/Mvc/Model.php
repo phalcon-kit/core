@@ -504,6 +504,8 @@ class Model extends \Phalcon\Mvc\Model implements ModelInterface
      * Core enables castLastInsertIdToInt and castOnHydrate, and disables
      * notNullValidations for compatibility with generated-model validators. The
      * remaining defaults are listed in the implementation below. Caller options win.
+     * phqlLiterals follows the `phalcon.orm.enable_literals` ini value, because the
+     * PHQL parser gives this setting priority over the ini file since Phalcon 5.24.
      * Each initialize() call reapplies these defaults plus the model's setup options;
      * these settings are not isolated per model or per request in persistent workers.
      *
@@ -526,7 +528,7 @@ class Model extends \Phalcon\Mvc\Model implements ModelInterface
             'ignoreUnknownColumns' => false,
             'lateStateBinding' => false,
             'notNullValidations' => false, // changed from default; keep for generated-model compatibility
-            'phqlLiterals' => true,
+            'phqlLiterals' => filter_var(ini_get('phalcon.orm.enable_literals'), FILTER_VALIDATE_BOOL),
             'prefetchRecords' => 0,
             'updateSnapshotOnSave' => true,
             'virtualForeignKeys' => true,

@@ -2,7 +2,7 @@
 
 Run the application with a PHP/Phalcon combination satisfying its Composer
 requirements. The current package requires PHP 8.5 or later and Phalcon
-`^5.23.0`. Composer's platform checks are the authoritative installation check.
+`^5.25.0`. Composer's platform checks are the authoritative installation check.
 
 ## Check The CLI Runtime
 
@@ -64,7 +64,13 @@ After schema changes and scaffold regeneration, clear/rebuild the application's
 model metadata and relevant caches, then restart persistent workers. Native
 Phalcon annotations can use docblocks or an attributes reader; choose the reader
 before caching metadata. Attribute and docblock value types can differ, so test
-custom metadata strategies against the model definitions you ship.
+custom metadata strategies against the model definitions you ship. Set
+`ANNOTATIONS_READER=Phalcon\Annotations\AttributesReader` to read attributes; a
+`#[Source('table')]` attribute then sets the table of a model that does not call
+`setSource()`.
+
+See the [Phalcon 5.25 migration](migrations/phalcon-5-25.md) when you move an
+existing application from Phalcon 5.23.
 
 Use [Troubleshooting](troubleshooting.md) when one runtime succeeds and another
 fails. Historical release changes remain in the [changelog](../CHANGELOG.md).

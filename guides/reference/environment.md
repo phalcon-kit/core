@@ -9,7 +9,7 @@ application `Config` to override it in code. The default column shows the
 source expression: a nested `Env::get()` is a fallback variable, and
 constants such as `APP_PATH` are resolved at bootstrap.
 
-Core reads 625 variables in 38 sections.
+Core reads 628 variables in 38 sections.
 
 ## Path Constants
 
@@ -672,7 +672,9 @@ Cache drivers configs.
 | `CACHE_MEMORY_ADAPTER` | `cache.drivers.memory.adapter` | `\Phalcon\Cache\Adapter\Memory::class` |  |
 | `CACHE_APCU_ADAPTER` | `cache.drivers.apcu.adapter` | `\Phalcon\Cache\Adapter\Apcu::class` |  |
 | `CACHE_STREAM_ADAPTER` | `cache.drivers.stream.adapter` | `\Phalcon\Cache\Adapter\Stream::class` |  |
-| `CACHE_STREAM_DIR` | `cache.drivers.stream.cacheDir` | `STORAGE_PATH . '/cache/data/'` |  |
+| `CACHE_STREAM_DIR` | `cache.drivers.stream.storageDir` | `STORAGE_PATH . '/cache/data/'` |  |
+| `CACHE_STREAM_DIR_CHUNK_LENGTH` | `cache.drivers.stream.dirChunkLength` | `2` | characters in each folder name |
+| `CACHE_STREAM_DIR_DEPTH` | `cache.drivers.stream.dirDepth` | `0` | maximum folder levels, 0 for no limit |
 | `CACHE_MEMCACHED_ADAPTER` | `cache.drivers.memcached.adapter` | `\Phalcon\Cache\Adapter\Libmemcached::class` |  |
 | `CACHE_MEMCACHED_HOST` | `cache.drivers.memcached.servers.host` | `Env::get('MEMCACHED_HOST', '127.0.0.1')` |  |
 | `MEMCACHED_HOST` | `cache.drivers.memcached.servers.host` | `'127.0.0.1'` | Fallback when the outer variable is unset. |
@@ -757,10 +759,11 @@ Annotations Configuration - Memory - Apcu - Stream.
 | `ANNOTATIONS_MEMORY_ADAPTER` | `annotations.drivers.memory.adapter` | `\Phalcon\Annotations\Adapter\Memory::class` |  |
 | `ANNOTATIONS_APCU_ADAPTER` | `annotations.drivers.apcu.adapter` | `\Phalcon\Annotations\Adapter\Apcu::class` |  |
 | `ANNOTATIONS_STREAM_ADAPTER` | `annotations.drivers.file.adapter` | `\Phalcon\Annotations\Adapter\Stream::class` |  |
-| `ANNOTATIONS_STREAM_DIR` | `annotations.drivers.file.annotationsDir` | `STORAGE_PATH . '/cache/annotations'` |  |
+| `ANNOTATIONS_STREAM_DIR` | `annotations.drivers.file.annotationsDir` | `STORAGE_PATH . '/cache/annotations/'` |  |
 | `ANNOTATIONS_PREFIX` | `annotations.default.prefix` | `Env::get('GLOBAL_PREFIX', 'phalcon_kit_') . 'annotations_'` |  |
 | `GLOBAL_PREFIX` | `annotations.default.prefix` | `'phalcon_kit_'` | Fallback when the outer variable is unset. |
 | `ANNOTATIONS_LIFETIME` | `annotations.default.lifetime` | `86400` |  |
+| `ANNOTATIONS_READER` | `annotations.default.reader` | `\Phalcon\Annotations\Reader::class` |  |
 
 ## `database`
 

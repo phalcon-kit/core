@@ -210,6 +210,25 @@ to `true` for compatibility with model and application object caches. Set
 set an explicit class-name list in application config when cached objects are
 required. Clear incompatible cache entries when tightening the policy.
 
+### Stream Cache Folders
+
+`CACHE_DRIVER=stream` (`CACHE_DRIVER_CLI=stream` for CLI) stores entries as files
+under `CACHE_STREAM_DIR`. By default the key without its last two characters is
+split into folders of two characters: `abcdefgh` is stored in
+`ab/cd/ef/abcdefgh`. For long keys, limit the levels:
+
+```dotenv
+CACHE_DRIVER=stream
+CACHE_STREAM_DIR=/var/www/app/storage/cache/data/
+CACHE_STREAM_DIR_CHUNK_LENGTH=2
+CACHE_STREAM_DIR_DEPTH=2
+```
+
+`CACHE_STREAM_DIR_CHUNK_LENGTH` is the length of each folder name (at least 1)
+and `CACHE_STREAM_DIR_DEPTH` is the maximum number of levels (0 for no limit).
+Entries stored with another layout are not found, so clear the folder when you
+change either value. Keep the folder outside the public web root.
+
 ## Event Listeners
 
 Use `eventsManager.listeners` for app-owned listeners that should attach to the

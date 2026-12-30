@@ -15,6 +15,47 @@ history, the old changelog, and committed file changes. Older Zemit-era entries
 are summarized where the commit history is too granular to be useful as
 release notes.
 
+## 4.2.1 - Unreleased
+
+### Changed
+
+- Require Phalcon `^5.25.0` with matching IDE stubs. Pin CI to the
+  checksum-verified 5.25.0 release, and cover the 5.24.0 to 5.25.0 changes with
+  compatibility regressions.
+- Follow the `phalcon.orm.enable_literals` ini value in `Model::setup()`. The
+  PHQL parser gives the runtime setting priority since Phalcon 5.24, so the
+  previous fixed `true` would have re-enabled literals disabled in `php.ini`.
+
+### Added
+
+- Add `CACHE_STREAM_DIR_CHUNK_LENGTH` and `CACHE_STREAM_DIR_DEPTH` for the
+  folder layout of the stream cache driver (Phalcon 5.25).
+- Add `ANNOTATIONS_READER` to select the attributes reader, which the
+  `#[Source]` table attribute needs. The docblock reader stays the default.
+
+### Fixed
+
+- Run composite uniqueness checks when a field is `0` or an empty string.
+  Phalcon 5.25 skips a combined validator when any field is empty, which
+  disabled checks such as `['email', 'deleted']` for active records. The check
+  is now skipped only when a field is `null`, as in a unique index.
+- Keep the caller's transaction open when a related value is rejected during a
+  save. Phalcon 5.24 rolls back after an exception, and Core rolled back once
+  more before throwing.
+- Pass `storageDir` to the stream cache driver. The previous `cacheDir` key made
+  `CACHE_DRIVER=stream` fail with "The 'storageDir' must be specified".
+- Write stream annotation files inside `ANNOTATIONS_STREAM_DIR` and create the
+  folder. Without a trailing slash, the files were written next to it.
+- Report a scalar assigned to a belongs-to relation with
+  `InvalidArgumentException` instead of a `TypeError`.
+- Avoid an "undefined property eventsManager" notice on Phalcon 5.24+ when
+  behaviors are attached to a controller whose container has no events manager.
+
+### Documentation
+
+- Add a Phalcon 5.25 migration guide and stream cache setup, and replace the
+  Volt `stat` workaround that Phalcon 5.24 made unnecessary.
+
 ## 4.2.0 - 2026-11-04
 
 ### Changed

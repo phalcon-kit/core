@@ -168,6 +168,11 @@ concrete models:
 - `addCreatedValidation()`, `addUpdatedValidation()`,
   `addDeletedValidation()`, `addRestoredValidation()`
 
+`addUniquenessValidation()` with several fields checks them as one composite key
+and skips the check only when one field is `null`. When adding a multi-field
+`Uniqueness` validator directly, pass `'allowEmpty' => [null]`: with `true`, a
+field equal to `0` skips the whole check on Phalcon 5.25+.
+
 Generated abstracts call `addDefaultValidations()`. Concrete models should
 start from `genericValidation()`, add defaults, then add domain rules:
 

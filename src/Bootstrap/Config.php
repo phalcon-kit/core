@@ -1029,7 +1029,9 @@ class Config extends \PhalconKit\Config\Config
                     ],
                     'stream' => [
                         'adapter' => Env::get('CACHE_STREAM_ADAPTER', \Phalcon\Cache\Adapter\Stream::class),
-                        'cacheDir' => Env::get('CACHE_STREAM_DIR', STORAGE_PATH . '/cache/data/'),
+                        'storageDir' => Env::get('CACHE_STREAM_DIR', STORAGE_PATH . '/cache/data/'),
+                        'dirChunkLength' => Env::get('CACHE_STREAM_DIR_CHUNK_LENGTH', 2), // characters in each folder name
+                        'dirDepth' => Env::get('CACHE_STREAM_DIR_DEPTH', 0), // maximum folder levels, 0 for no limit
                     ],
                     'memcached' => [
                         'adapter' => Env::get('CACHE_MEMCACHED_ADAPTER', \Phalcon\Cache\Adapter\Libmemcached::class),
@@ -1125,12 +1127,13 @@ class Config extends \PhalconKit\Config\Config
                     ],
                     'file' => [
                         'adapter' => Env::get('ANNOTATIONS_STREAM_ADAPTER', \Phalcon\Annotations\Adapter\Stream::class),
-                        'annotationsDir' => Env::get('ANNOTATIONS_STREAM_DIR', STORAGE_PATH . '/cache/annotations'),
+                        'annotationsDir' => Env::get('ANNOTATIONS_STREAM_DIR', STORAGE_PATH . '/cache/annotations/'),
                     ],
                 ],
                 'default' => [
                     'prefix' => Env::get('ANNOTATIONS_PREFIX', Env::get('GLOBAL_PREFIX', 'phalcon_kit_') . 'annotations_'),
                     'lifetime' => Env::get('ANNOTATIONS_LIFETIME', 86400),
+                    'reader' => Env::get('ANNOTATIONS_READER', \Phalcon\Annotations\Reader::class),
                 ],
             ],
             

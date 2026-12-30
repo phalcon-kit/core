@@ -103,7 +103,7 @@ environment. Do not enable detailed exception output in production.
 
 ### A manually constructed router skips a route callback
 
-On Phalcon 5.23.0, a router without an events manager can skip the latest static
+On Phalcon 5.23.0 through 5.25.0, a router without an events manager can skip the latest static
 route's `beforeMatch` callback when a regex route was registered between two
 copies of that static path. This affects both native and Core MVC routers.
 
@@ -122,22 +122,16 @@ and a vetoed callback when overlapping static and regex routes are intentional.
 
 ## Volt Outputs Serialized Block Data
 
-When `stat` is disabled, the native Volt compiler can output serialized parent
-block metadata while compiling a new child template whose parent is already
-cached. This behavior is reproducible on Phalcon 5.23.0. Keep source checks
-enabled while compiling templates that use `{% extends %}`.
+A page that shows serialized text such as `a:1:{s:4:"body"` was compiled by
+Phalcon 5.23 or older with `stat` disabled. Phalcon 5.24 and later compile these
+templates correctly with either `stat` value, but an existing compiled file
+stays wrong until it is rebuilt.
 
-For Core's configured `volt` service, retain the default `VOLT_STAT=true`. A view
-engine registered directly as `Phalcon\Mvc\View\Engine\Volt` uses its own engine
-options; apply `stat => true` there instead. The Core `volt` configuration applies
-when the view's `.volt` engine is registered with the service name `volt`.
-
-If affected compiled files already exist, rebuild the affected template cache
-with `stat => true` and `always => true`, then restore `always => false`. Merely
-enabling `stat` may keep an existing compiled file if its source has not changed.
-Disable `stat` only after compiling every required child, parent, and included
-template, and repeat that preparation whenever templates or deployment paths
-change. Verify the rendered output of each inheritance branch before serving it.
+Delete only the compiled templates, then load each page once. They are the `.php`
+files with `%%` in their name (`VOLT_SEPARATOR`) under `VOLT_PATH`. That path
+defaults to `./`, so set a dedicated folder outside the public web root before
+you automate this. With `VOLT_STAT=false`, also delete them on each deployment,
+because Volt does not check whether a template changed.
 
 ## Database Or Migration Failures
 

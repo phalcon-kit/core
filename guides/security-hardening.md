@@ -33,7 +33,9 @@ values; logs need access control and an application redaction/retention policy.
 
 Use HTTPS, secure/HTTP-only cookies, and an appropriate SameSite policy. The
 loopback HTTP tutorial temporarily uses `SESSION_COOKIE_SECURE=0`; deployment
-should retain the secure default. Default identity renews session IDs when
+should retain the secure default. Session IDs are 32 random hexadecimal
+characters (128 bits) from the Phalcon adapter; `SESSION_SID_LENGTH` and
+`SESSION_SID_BITS_PER_CHARACTER` do not change them. Default identity renews session IDs when
 establishing authenticated identity and on authenticated refresh.
 
 For cookie-authenticated mutations, add CSRF protection. CORS and an HTTP method

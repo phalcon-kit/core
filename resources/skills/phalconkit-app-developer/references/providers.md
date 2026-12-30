@@ -471,7 +471,7 @@ unless a row says otherwise. The service name is the DI key.
 | `ModelsManager` | `modelsManager` | model metadata/events | PhalconKit model manager. Use indirectly through models; retrieve for advanced relationship/query setup. |
 | `Models` | `models` | `models` | Core-to-app model class map. Use `$this->models->getInstance(\PhalconKit\Models\User::class)` or generated helpers such as `$this->models->getUser()` when resolving overridden model classes. |
 | `Profiler` | `profiler` | database profiler/loggers | Database profiler used by database events. Use `$this->profiler` when collecting or inspecting query profile data. |
-| `Annotations` | `annotations` | `annotations` | Annotation adapter using memory, apcu, or stream drivers. Use `$this->annotations` for annotation reflection when a feature depends on annotations. |
+| `Annotations` | `annotations` | `annotations` | Annotation adapter using the `memory`, `apcu`, or `file` (stream adapter) driver. `ANNOTATIONS_READER` selects the docblock or attributes reader. Use `$this->annotations` for annotation reflection when a feature depends on annotations. |
 | `ModelsMetadata` | `modelsMetadata` | `metadata` | Model metadata adapter using memory, apcu, stream, memcached, or redis. Models use it automatically. |
 | `ModelsCache` | `modelsCache` | `cache` | Cache service dedicated to model caching, implemented with the same cache provider behavior. Use from models or repositories when caching model data. |
 | `Cache` | `cache` | `cache` | General cache service using memory, apcu, stream, memcached, or redis. Use `$this->cache->get($key)` and `$this->cache->set($key, $value)`. |
@@ -481,6 +481,11 @@ For Phalcon 5.20.3 or newer, storage-backed cache adapters accept
 `cache.default.allowedClasses`. The compatible default is `true`. Prefer
 `false` for scalar/array-only caches, or an explicit list of cached object
 classes, and clear entries that no longer satisfy the policy.
+
+The stream driver writes under `cache.drivers.stream.storageDir`
+(`CACHE_STREAM_DIR`). Limit its folder levels with `CACHE_STREAM_DIR_DEPTH` and
+set the folder-name length with `CACHE_STREAM_DIR_CHUNK_LENGTH`; clear the cache
+after changing either value.
 
 ### Logging
 

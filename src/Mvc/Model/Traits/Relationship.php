@@ -875,6 +875,10 @@ trait Relationship
      * those attributes stay unchanged. Keep the entry in Core's dirty cache
      * while allowing the master record's normal save and transaction lifecycle.
      *
+     * Only a `false` return rolls back here. An exception leaves the transaction
+     * open for `doSave()`, which rolls it back exactly once; rolling back before
+     * throwing would also undo a transaction the caller opened.
+     *
      * @param AdapterInterface $connection
      * @param array<string, mixed> $related Related values indexed by alias; belongs-to values may be models or null.
      * @param CollectionInterface $visited
@@ -903,10 +907,9 @@ trait Relationship
                     }
                     // Belongs-to relation: We only support model interface
                     if (!($record instanceof ModelInterface)) {
-                        $connection->rollback($nesting);
                         throw new InvalidArgumentException(
-                            'Instance of `' . get_class($record) . '` received on model `' . $className . '` in alias `' . $alias .
-                            ', expected instance of `' . ModelInterface::class . '` as part of the belongs-to relation',
+                            'Instance of `' . get_debug_type($record) . '` received on model `' . $className . '` in alias `' . $alias .
+                            '`, expected instance of `' . ModelInterface::class . '` as part of the belongs-to relation',
                             400
                         );
                     }
@@ -946,6 +949,7 @@ trait Relationship
      * Processes the saving of related records for the current model.
      * Performs operations based on relationship types such as HAS_MANY, HAS_ONE, HAS_MANY_THROUGH, etc.
      * Handles automatic deletion of missing related records and ensures correct binding and transaction management.
+     * As in preSaveRelatedRecords(), only a `false` return rolls back here; doSave() rolls back after an exception.
      *
      * NOTE: we need this, this behavior only happens:
      * - in many-to-many nodes
@@ -972,7 +976,6 @@ trait Relationship
                 
                 if (!$relation) {
                     if (is_array($assign)) {
-                        $connection->rollback($nesting);
                         throw new InvalidArgumentException("There are no defined relations for the model '" . get_class($this) . "' using alias '" . $lowerCaseAlias . "'");
                     }
                 }
@@ -986,7 +989,6 @@ trait Relationship
                 }
                 
                 if (!is_array($assign) && !is_object($assign)) {
-                    $connection->rollback($nesting);
                     throw new InvalidArgumentException('Only objects/arrays can be stored as part of has-many/has-one/has-one-through/has-many-to-many relations');
                 }
                 
@@ -1146,7 +1148,6 @@ trait Relationship
                 
                 foreach ($relationFields as $relationField) {
                     if (!property_exists($this, $relationField)) {
-                        $connection->rollback($nesting);
                         throw new InvalidArgumentException("The column '" . $relationField . "' needs to be present in the model");
                     }
                 }

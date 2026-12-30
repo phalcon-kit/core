@@ -172,7 +172,7 @@ same extension setup:
 ```dockerfile
 ARG PHP_VARIANT=php:8.5-fpm
 ARG COMPOSER_VARIANT=composer:2
-ARG PHALCON_VERSION=5.23.0
+ARG PHALCON_VERSION=5.25.0
 
 FROM docker.io/library/${COMPOSER_VARIANT} AS composer
 FROM ${PHP_VARIANT}

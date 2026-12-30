@@ -16,6 +16,7 @@ namespace PhalconKit\Tests\Unit\Mvc\Controller\Traits;
 use Phalcon\Di\FactoryDefault;
 use Phalcon\Di\Di;
 use Phalcon\Events\Manager;
+use Phalcon\Events\ManagerInterface as EventsManagerInterface;
 use PhalconKit\Config\Config;
 use PhalconKit\Mvc\Controller\Rest;
 use PhalconKit\Mvc\Dispatcher;
@@ -151,12 +152,55 @@ class BehaviorTest extends AbstractUnit
         };
         $controller->setDI($di);
 
-        $this->assertNull($controller->getEventsManager());
+        // The native getter raises a notice here since Phalcon 5.24.
+        $this->assertFalse(isset($controller->eventsManager));
 
         $controller->attachBehaviors([BehaviorTestListener::class], 'rest');
 
         $this->assertInstanceOf(Manager::class, $controller->getEventsManager());
         $this->assertCount(1, $controller->getEventsManager()->getListeners('rest'));
+    }
+
+    public function testAttachBehaviorsUsesAnOverriddenEventsManagerGetter(): void
+    {
+        $controller = new class extends Rest {
+            private ?EventsManagerInterface $local = null;
+
+            #[\Override]
+            public function getEventsManager(): ?EventsManagerInterface
+            {
+                return $this->local;
+            }
+
+            #[\Override]
+            public function setEventsManager(EventsManagerInterface $eventsManager): void
+            {
+                $this->local = $eventsManager;
+            }
+        };
+        $controller->setDI(new Di());
+        $manager = new Manager();
+        $controller->setEventsManager($manager);
+
+        $controller->attachBehaviors([BehaviorTestListener::class, BehaviorTestListener::class], 'rest');
+
+        $this->assertSame($manager, $controller->getEventsManager());
+        $this->assertCount(2, $manager->getListeners('rest'));
+    }
+
+    public function testAttachBehaviorsKeepsACustomContainerEventsManager(): void
+    {
+        $manager = $this->createMock(EventsManagerInterface::class);
+        $manager->expects($this->once())->method('attach');
+        $di = new Di();
+        $di->setShared('eventsManager', $manager);
+        $controller = new class extends Rest {
+        };
+        $controller->setDI($di);
+
+        $controller->attachBehaviors([BehaviorTestListener::class], 'rest');
+
+        $this->assertSame($manager, $controller->getEventsManager());
     }
 
     private function newController(

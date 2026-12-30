@@ -139,7 +139,8 @@ The scaffolder tries to infer safe conventions:
   aliases such as `RoleList` are generated only for canonical junction tables
   named exactly like `user_role` or `role_user`; contextual intermediate tables
   keep the intermediate model in the alias to avoid collisions.
-- Unique indexes become uniqueness validations.
+- Unique indexes become uniqueness validations. A composite index is checked
+  unless one of its fields is `null`; `0` and an empty string are compared.
 - DB enum columns can become PHP enum classes and inclusion validations.
 - Date, datetime, JSON, boolean, unsigned, numeric, string, and length metadata
   can become generated validation helpers.

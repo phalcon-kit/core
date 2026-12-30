@@ -19,12 +19,12 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  PHALCON_VERSION: 5.23.0
-  PHALCON_PECL_URL: https://github.com/phalcon/cphalcon/releases/download/v5.23.0/phalcon-pecl.tgz
-  PHALCON_PECL_SHA256: 34738f486ac6ade23b70c4b5b4d8292b5fda3b334ea119b6b35dbcfab24df50d
+  PHALCON_VERSION: 5.25.0
+  PHALCON_PECL_URL: https://github.com/phalcon/cphalcon/releases/download/v5.25.0/phalcon-pecl.tgz
+  PHALCON_PECL_SHA256: b0e84dcd41b7d9647bbce7af1a5467aab8d73d02da4b4ef6c703320dac0b213b
   # PHP extensions required by Composer
   EXTENSIONS: apcu, gettext, gd, igbinary, imagick, intl, json, mbstring, msgpack, memcached, sqlite3, yaml, redis, openssl, swoole, :memcache, :psr
-  EXTENSIONS_CACHE_KEY: php-ext-v4-php8.5-phalcon-helper-5.23.0
+  EXTENSIONS_CACHE_KEY: php-ext-v4-php8.5-phalcon-helper-5.25.0
 
 permissions:
   contents: read
@@ -69,7 +69,7 @@ jobs:
           extensions: ${{ env.EXTENSIONS }}
           tools: composer
 
-      - name: Ensure Phalcon 5.23.0
+      - name: Ensure Phalcon 5.25.0
         run: bash .github/scripts/install-phalcon.sh
 
       - uses: ramsey/composer-install@v4
@@ -127,7 +127,7 @@ jobs:
           extensions: ${{ env.EXTENSIONS }}
           tools: composer, phpcs
 
-      - name: Ensure Phalcon 5.23.0
+      - name: Ensure Phalcon 5.25.0
         run: bash .github/scripts/install-phalcon.sh
 
       - uses: ramsey/composer-install@v4
@@ -176,7 +176,7 @@ jobs:
           extensions: ${{ env.EXTENSIONS }}
           tools: composer, phpstan
 
-      - name: Ensure Phalcon 5.23.0
+      - name: Ensure Phalcon 5.25.0
         run: bash .github/scripts/install-phalcon.sh
 
       - uses: ramsey/composer-install@v4
@@ -230,7 +230,7 @@ jobs:
           extensions: ${{ env.EXTENSIONS }}
           tools: composer, psalm
 
-      - name: Ensure Phalcon 5.23.0
+      - name: Ensure Phalcon 5.25.0
         run: bash .github/scripts/install-phalcon.sh
 
       - uses: ramsey/composer-install@v4
@@ -334,11 +334,11 @@ jobs:
           extensions: ${{ env.EXTENSIONS }}
           tools: composer, phpunit
 
-      - name: Ensure Phalcon 5.23.0
+      - name: Ensure Phalcon 5.25.0
         run: bash .github/scripts/install-phalcon.sh
 
       - name: Require Imagick Compatibility Runtime
-        run: php -r 'if (!extension_loaded("imagick")) { fwrite(STDERR, "Imagick is required for the Phalcon 5.23.0 compatibility job.\n"); exit(1); }'
+        run: php -r 'if (!extension_loaded("imagick")) { fwrite(STDERR, "Imagick is required for the Phalcon 5.25.0 compatibility job.\n"); exit(1); }'
 
       - uses: ramsey/composer-install@v4
         with:
@@ -358,7 +358,7 @@ jobs:
           ./bin/migration-list.sh
           ./bin/migration-run.sh
 
-      - name: Phalcon 5.23.0 Compatibility
+      - name: Phalcon 5.25.0 Compatibility
         run: >-
           composer phpunit --
           tests/Unit/Support/Phalcon519CompatibilityTest.php
@@ -371,6 +371,7 @@ jobs:
           tests/Unit/Support/Phalcon523ServicesCompatibilityTest.php
           tests/Unit/Support/Phalcon523ModelCompatibilityTest.php
           tests/Unit/Support/Phalcon523ViewCompatibilityTest.php
+          tests/Unit/Support/Phalcon525CompatibilityTest.php
           --display-skipped --display-errors --fail-on-skipped
 
       - name: Native database regressions
@@ -385,6 +386,7 @@ jobs:
           tests/Unit/Mvc/Model/AggregateDatabaseTest.php
           tests/Unit/Migrations/CoreBaselineDatabaseTest.php
           tests/Unit/Support/Phalcon523ModelCompatibilityDatabaseTest.php
+          tests/Unit/Support/Phalcon525ModelCompatibilityDatabaseTest.php
           --display-skipped --display-errors --fail-on-skipped
 
       - name: PHP Unit
