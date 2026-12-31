@@ -146,4 +146,13 @@ class ConfigTest extends AbstractUnit
             $config->getDateTime('+7 days', $baseDate)->format('Y-m-d H:i:s')
         );
     }
+
+    public function testMigrationConnectionUsesTheApplicationCharset(): void
+    {
+        // phalcon/migrations 5 reads only the charset and ignores the init command.
+        $database = (new \PhalconKit\Bootstrap\Devtools())->toArray()['database'];
+
+        $this->assertSame('utf8mb4', $database['charset']);
+        $this->assertStringContainsString('SET NAMES ' . $database['charset'], implode(' ', $database['options']));
+    }
 }

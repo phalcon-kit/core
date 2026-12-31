@@ -1152,7 +1152,7 @@ class Config extends \PhalconKit\Config\Config
                         'dbname' => Env::get('DATABASE_DBNAME', ''),
                         'username' => Env::get('DATABASE_USERNAME', 'root'),
                         'password' => Env::get('DATABASE_PASSWORD', ''),
-                        'charset' => Env::get('DATABASE_CHARSET', 'utf8'),
+                        'charset' => Env::get('DATABASE_CHARSET', 'utf8mb4'),
                         'autoReconnect' => Env::get('DATABASE_AUTO_RECONNECT', false),
                         'options' => [
                             self::pdoMysqlAttribute('ATTR_INIT_COMMAND', 'MYSQL_ATTR_INIT_COMMAND') => 'SET' .

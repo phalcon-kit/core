@@ -232,6 +232,7 @@ Options:
 Base classes:
   models/AbstractModel.ts and services/AbstractService.ts are created when missing and are yours to edit.
   AbstractService builds endpoint URLs but sends no requests: add your HTTP client and authentication there.
+  A table named "abstract" is skipped, because its files would have the same names.
   Delete a base file and run the task again to get a fresh copy.
 
 Requirements:

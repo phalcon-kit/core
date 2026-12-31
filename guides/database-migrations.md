@@ -153,13 +153,19 @@ advisories. To move an application from 3.x:
    `phalcon-migrations-php85.patch` entry from your Composer patches. Version 5
    does not need it. Run `composer patches-relock`.
 3. If you copied Core's `4.0.0/core.php` baseline, copy the file again from Core
-   4.2.1 or later. The previous copy works only on 3.x. Databases that already
+   4.3.0 or later. The previous copy works only on 3.x. Databases that already
    recorded `4.0.0` do not run it again.
 4. Check migrations that call `$this->getConnection()`. Version 5 returns its own
    adapter: `fetchOne()` and `fetchAll()` take bound values as second argument
    instead of a fetch mode, `execute()` returns nothing, and `listTables()` needs
    the schema name.
-5. Run `./scripts/migration-list.sh`. Every applied version must still show `Y`.
+5. Check what your migrations need from `database.options`. Version 5 opens its
+   own connection from the host, port, database, user, password, and charset, and
+   ignores the options: SQL mode, collation, other session settings, and TLS.
+   - If a migration depends on a session setting, set it at the start of that
+     migration: `$this->getConnection()->execute("SET SESSION sql_mode = 'STRICT_TRANS_TABLES'")`.
+   - If your database connection needs TLS options, stay on 3.0.1 for now.
+6. Run `./scripts/migration-list.sh`. Every applied version must still show `Y`.
 
 Core keeps `patches/phalcon-migrations-php85.patch` for applications that stay on
 3.0.1.

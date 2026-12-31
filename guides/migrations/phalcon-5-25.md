@@ -3,7 +3,7 @@
 ## Applies To
 
 Applications on Phalcon 5.23 moving to Phalcon 5.25 with `phalcon-kit/core`
-4.2.1 or later. It covers the changes in Phalcon 5.24.0, 5.24.1, 5.24.2, and
+4.3.0 or later. It covers the changes in Phalcon 5.24.0, 5.24.1, 5.24.2, and
 5.25.0 that reach a PhalconKit application. The
 [Phalcon releases](https://github.com/phalcon/cphalcon/releases) list the rest.
 
@@ -133,7 +133,7 @@ those files. To read PHP attributes instead of docblocks, set
 
 ### Check Mail And Migration Packages
 
-Core 4.2.1 requires PHPMailer 7, because every 6.x release has open security
+Core 4.3.0 requires PHPMailer 7, because every 6.x release has open security
 advisories. The mailer classes keep their names and behavior, and Core now ships
 them in place of `phalcon/incubator-mailer`.
 

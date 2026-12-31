@@ -16,6 +16,7 @@ namespace PhalconKit\Modules\Cli\Tasks;
 use Phalcon\Db\Column;
 use Phalcon\Contracts\Db\Column as ColumnContract;
 use Phalcon\Mvc\Model\Relation;
+use PhalconKit\Exception\RuntimeException;
 use PhalconKit\Modules\Cli\Task;
 use PhalconKit\Mvc\Model;
 use PhalconKit\Support\Helper;
@@ -50,6 +51,7 @@ Options:
 Base classes:
   models/AbstractModel.ts and services/AbstractService.ts are created when missing and are yours to edit.
   AbstractService builds endpoint URLs but sends no requests: add your HTTP client and authentication there.
+  A table named "abstract" is skipped, because its files would have the same names.
   Delete a base file and run the task again to get a fresh copy.
 
 Requirements:
@@ -106,31 +108,39 @@ DOC;
     /**
      * Export every TypeScript file of the `--directory` folder from its `index.ts`.
      *
-     * Exports missing from an existing index are appended, so lines added by the
-     * application are kept; `--force` rewrites the file. Interfaces use
-     * `export type`, which compilers that transpile files one by one require.
+     * Only files that export a symbol with their own name are listed, which leaves
+     * out tests, declaration files, and helpers. Exports missing from an existing
+     * index are appended, so lines added by the application are kept; `--force`
+     * rewrites the file. Interfaces use `export type`, which compilers that
+     * transpile files one by one require; the `export` lines that earlier versions
+     * wrote for them are corrected.
      *
      * @return array{exports: list<string>, filePath: string, saved: bool} `saved` is
-     *     false when the index already exports every file.
+     *     false when the index is already up to date.
+     * @throws RuntimeException If a file cannot be read or the index cannot be written.
      */
     public function generateExportsAction(): array
     {
         $directory = $this->getDirectory();
         $filePath = $directory . 'index.ts';
         $force = (bool)($this->dispatcher->getParameter('force') ?? false);
-        $current = !$force && file_exists($filePath) ? (string)file_get_contents($filePath) : '';
+        $original = !$force && file_exists($filePath) ? $this->readFile($filePath) : '';
+        $current = $original;
         
         $exports = [];
         $missing = [];
         foreach (glob($directory . '*.ts') ?: [] as $file) {
             $fileName = pathinfo($file, PATHINFO_FILENAME);
-            if ($fileName === 'index') {
+            $keyword = $fileName === 'index' ? null : $this->getExportKeyword($fileName, $this->readFile($file));
+            if ($keyword === null) {
                 continue;
             }
             
-            $keyword = str_ends_with($fileName, 'Interface') ? 'export type' : 'export';
             $export = "{$keyword} {{$fileName}} from './{$fileName}'";
             $exports [] = $export;
+            if ($keyword === 'export type') {
+                $current = str_replace("export {{$fileName}} from './{$fileName}'", $export, $current);
+            }
             if (!str_contains($current, "'./{$fileName}'") && !str_contains($current, "\"./{$fileName}\"")) {
                 $missing [] = $export;
             }
@@ -141,10 +151,44 @@ DOC;
         return [
             'exports' => $exports,
             'filePath' => $filePath,
-            'saved' => $missing !== [] && $this->saveFile($filePath, implode("\n", $lines), true),
+            'saved' => ($missing !== [] || $current !== $original)
+                && $this->saveFile($filePath, implode("\n", $lines), true),
         ];
     }
     
+    /**
+     * Keyword that exports the symbol named like its file, or null when the file has no such export.
+     */
+    private function getExportKeyword(string $name, string $source): ?string
+    {
+        $symbol = preg_quote($name, '/') . '(?![\w$])';
+        $declaration = '/^\s*export\s+(?:(?:declare|abstract|async|const)\s+)*'
+            . '(class|interface|type|enum|function|const|let|var)\s+' . $symbol . '/m';
+        if (preg_match($declaration, $source, $matches) === 1) {
+            return in_array($matches[1], ['interface', 'type'], true) ? 'export type' : 'export';
+        }
+
+        $list = '/^\s*export\s+(type\s+)?\{[^}]*(?<![\w$.])' . $symbol . '\s*[,}]/m';
+        if (preg_match($list, $source, $matches) === 1) {
+            return ($matches[1] ?? '') !== '' ? 'export type' : 'export';
+        }
+
+        return null;
+    }
+
+    /**
+     * @throws RuntimeException If the file cannot be read.
+     */
+    private function readFile(string $file): string
+    {
+        $content = is_readable($file) ? file_get_contents($file) : false;
+        if ($content === false) {
+            throw new RuntimeException('Unable to read the TypeScript file: ' . $file);
+        }
+
+        return $content;
+    }
+
     /**
      * Folder selected with `--directory`, with a trailing slash; defaults to `$path`.
      */
@@ -184,8 +228,13 @@ DOC;
                 continue;
             }
             
-            $columns = $this->db->describeColumns($table);
             $definitions = $this->getDefinitionsAction($table);
+            if (strcasecmp($definitions['model']['name'], 'AbstractModel') === 0) {
+                $ret [] = 'Table `' . $table . '` skipped: its files would replace the base classes';
+                continue;
+            }
+
+            $columns = $this->db->describeColumns($table);
             $related = $this->getRelatedMeta($definitions['backend']);
             
             // Save Interface File
@@ -650,6 +699,13 @@ EOT;
         ) . 'Model';
     }
     
+    /**
+     * Write a file, creating its folder. An existing file is replaced only once
+     * the new content is completely written.
+     *
+     * @return bool False when the file exists and `$force` is false.
+     * @throws RuntimeException If the file cannot be written.
+     */
     public function saveFile(string $file, string $text, bool $force = false): bool
     {
         if (!$force && file_exists($file)) {
@@ -663,7 +719,20 @@ EOT;
             mkdir($directory, 0755, true);
         }
         
-        $resource = fopen($file, 'w');
-        return $resource && fwrite($resource, $text) && fclose($resource);
+        // Follow a symbolic link instead of replacing it
+        $target = realpath($file) ?: $file;
+        $temporary = $target . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        $written = file_put_contents($temporary, $text) === strlen($text);
+        if ($written && is_file($target)) {
+            chmod($temporary, (int)fileperms($target) & 0777);
+        }
+        if (!$written || !rename($temporary, $target)) {
+            if (is_file($temporary)) {
+                unlink($temporary);
+            }
+            throw new RuntimeException('Unable to write the TypeScript file: ' . $file);
+        }
+
+        return true;
     }
 }

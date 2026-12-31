@@ -516,11 +516,16 @@ class Message
      * @param array{encoding?: string, mime?: string} $options
      *
      * @throws PHPMailerException If the attachment has not been added from PHPMailer
+     * @throws \InvalidArgumentException If the name is empty; the data would be used as a file path
      *
      * @see self::prepareAttachment()
      */
     public function attachmentData(string $data, string $name, array $options = []): self
     {
+        if ($name === '') {
+            throw new \InvalidArgumentException('An in-memory attachment needs a name.');
+        }
+
         return $this->prepareAttachment($data, $name, $options);
     }
 
@@ -542,7 +547,7 @@ class Message
         $type = $options['mime'] ?? '';
 
         // Add the attachment by file or data with encoding and type options
-        if (!$name) {
+        if ($name === '') {
             $this->message->addAttachment($source, $options['as'] ?? '', $encoding, $type);
         } else {
             $this->message->addStringAttachment($source, $name, $encoding, $type);

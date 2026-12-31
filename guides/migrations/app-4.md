@@ -25,7 +25,7 @@ resource conversion.
 ### 1. Align Runtime And Dependencies
 
 Use PHP 8.5+, native Phalcon satisfying `^5.25.0`, matching development stubs,
-and Core `^4.2`. Update and inspect the application lockfile. Verify all runtime
+and Core `^4.3`. Update and inspect the application lockfile. Verify all runtime
 processes, including CLI, PHP-FPM, and long-running workers. Core 4.2 returns
 403 for permissions denied to a signed-in user; see the
 [Core 4.2 migration](core-4-2.md).

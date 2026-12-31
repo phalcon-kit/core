@@ -779,7 +779,7 @@ Database configuration.
 | `DATABASE_DBNAME` | `database.drivers.mysql.dbname` | `''` |  |
 | `DATABASE_USERNAME` | `database.drivers.mysql.username` | `'root'` |  |
 | `DATABASE_PASSWORD` | `database.drivers.mysql.password` | `''` |  |
-| `DATABASE_CHARSET` | `database.drivers.mysql.charset` | `'utf8'` |  |
+| `DATABASE_CHARSET` | `database.drivers.mysql.charset` | `'utf8mb4'` |  |
 | `DATABASE_AUTO_RECONNECT` | `database.drivers.mysql.autoReconnect` | `false` |  |
 | `DATABASE_CHARSET` | `database.drivers.mysql.options.` | `'utf8mb4'` |  |
 | `DATABASE_COLLATION` | `database.drivers.mysql.options.` | `'utf8mb4_0900_ai_ci'` |  |

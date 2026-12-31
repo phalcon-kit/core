@@ -10,8 +10,8 @@ use PhalconKit\Exception\RuntimeException;
 /**
  * Phalcon migration base for application-owned SQL files.
  *
- * Requires the optional phalcon/migrations package (^3.0.1). Extend this class
- * and call the SQL helpers from morph(), up(), or down(); the standard runner
+ * Requires the optional phalcon/migrations package (3.0.1 or 5.x). Extend this
+ * class and call the SQL helpers from morph(), up(), or down(); the standard runner
  * still configures the connection and records successful migration versions.
  *
  * Use one complete SQL statement per file and resolve paths with __DIR__. Files

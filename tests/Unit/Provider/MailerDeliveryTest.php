@@ -45,6 +45,24 @@ final class MailerDeliveryTest extends TestCase
         rmdir($this->directory);
     }
 
+    public function testInMemoryAttachmentIsNeverReadAsAFilePath(): void
+    {
+        $message = (new Manager([
+            'driver' => 'sendmail',
+            'sendmail' => $this->directory . '/sendmail',
+            'from' => ['email' => 'from@example.com', 'name' => 'Garden'],
+        ]))->createMessage();
+        $message->attachmentData(__FILE__, '0');
+
+        $attachment = $message->getMessage()->getAttachments()[0];
+        $this->assertSame(__FILE__, $attachment[0]);
+        $this->assertSame('0', $attachment[2]);
+        $this->assertTrue($attachment[5], 'The attachment holds data, not a path.');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $message->attachmentData(__FILE__, '');
+    }
+
     public function testMessageIsDeliveredWithItsPartsAndEvents(): void
     {
         $this->assertTrue(version_compare(PHPMailer::VERSION, '7.5.2', '>='));

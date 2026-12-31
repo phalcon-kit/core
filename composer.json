@@ -176,7 +176,7 @@
   },
   "extra": {
     "branch-alias": {
-      "dev-master": "4.2.x-dev"
+      "dev-master": "4.3.x-dev"
     },
     "patches": {
       "phalcon/ide-stubs": {

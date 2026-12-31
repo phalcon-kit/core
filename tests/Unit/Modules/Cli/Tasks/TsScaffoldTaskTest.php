@@ -16,6 +16,7 @@ namespace PhalconKit\Tests\Unit\Modules\Cli\Tasks;
 use Phalcon\Db\Column;
 use PhalconKit\Bootstrap;
 use PhalconKit\Cli\Dispatcher;
+use PhalconKit\Exception\RuntimeException;
 use PhalconKit\Modules\Cli\Tasks\TsScaffoldTask;
 use PhalconKit\Tests\Unit\AbstractUnit;
 
@@ -94,8 +95,8 @@ class TsScaffoldTaskTest extends AbstractUnit
         $directory = $this->createTemporaryDirectory();
 
         try {
-            $this->assertIsInt(file_put_contents($directory . '/Alpha.ts', ''));
-            $this->assertIsInt(file_put_contents($directory . '/Beta.ts', ''));
+            $this->assertIsInt(file_put_contents($directory . '/Alpha.ts', 'export class Alpha {}'));
+            $this->assertIsInt(file_put_contents($directory . '/Beta.ts', "class Beta {}\nexport { Beta };\n"));
             $task = $this->createTsScaffoldTask([
                 'directory' => $directory . '/',
             ]);
@@ -141,9 +142,9 @@ class TsScaffoldTaskTest extends AbstractUnit
         $index = $directory . '/index.ts';
 
         try {
-            $this->assertIsInt(file_put_contents($directory . '/Alpha.ts', ''));
-            $this->assertIsInt(file_put_contents($directory . '/Beta.ts', ''));
-            $this->assertIsInt(file_put_contents($directory . '/BetaInterface.ts', ''));
+            $this->assertIsInt(file_put_contents($directory . '/Alpha.ts', 'export class Alpha {}'));
+            $this->assertIsInt(file_put_contents($directory . '/Beta.ts', "class Beta {}\nexport { Beta };\n"));
+            $this->assertIsInt(file_put_contents($directory . '/BetaInterface.ts', 'export interface BetaInterface {}'));
             $this->assertIsInt(file_put_contents($index, "export * from \"./Alpha\"\nexport * from '../custom'\n"));
 
             // No trailing slash: the option accepts both forms.
@@ -167,6 +168,106 @@ class TsScaffoldTaskTest extends AbstractUnit
             export {Beta} from './Beta'
             export type {BetaInterface} from './BetaInterface'
             TS);
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testExportsListOnlyFilesThatExportTheirOwnName(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+
+        try {
+            foreach ([
+                'http.ts' => 'export const client = {};',
+                'client.ts' => 'export const client = {};',
+                'UserService.ts' => 'export class UserService extends AbstractService {}',
+                'UserServiceHelper.ts' => 'export class UserServiceHelperBase {}',
+                'UserService.spec.ts' => "import { UserService } from './UserService';",
+                'Settings.ts' => 'export type Settings = { theme: string };',
+                'types.d.ts' => 'export declare const types: string;',
+            ] as $name => $source) {
+                $this->assertIsInt(file_put_contents($directory . '/' . $name, $source));
+            }
+
+            $this->createTsScaffoldTask(['directory' => $directory])->generateExportsAction();
+            $lines = explode("\n", (string)file_get_contents($directory . '/index.ts'));
+            sort($lines);
+
+            $this->assertSame([
+                "export type {Settings} from './Settings'",
+                "export {UserService} from './UserService'",
+                "export {client} from './client'",
+            ], $lines);
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testGenerateExportsCorrectsInterfaceExportsFromEarlierVersions(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+        $index = $directory . '/index.ts';
+
+        try {
+            $this->assertIsInt(file_put_contents($directory . '/NoteInterface.ts', 'export interface NoteInterface {}'));
+            $this->assertIsInt(file_put_contents($index, "export {NoteInterface} from './NoteInterface'\nexport * from '../custom'"));
+
+            $task = $this->createTsScaffoldTask(['directory' => $directory]);
+            $this->assertTrue($task->generateExportsAction()['saved']);
+            $this->assertStringEqualsFile(
+                $index,
+                "export type {NoteInterface} from './NoteInterface'\nexport * from '../custom'"
+            );
+            $this->assertFalse($task->generateExportsAction()['saved']);
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testRunSkipsATableNamedLikeTheBaseClasses(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+        $this->useTables(['abstract', 'project_notes']);
+
+        try {
+            $this->createTsScaffoldTask(['directory' => $directory])->runAction();
+            $files = [$directory . '/models/AbstractModel.ts', $directory . '/services/AbstractService.ts'];
+            foreach ($files as $file) {
+                $this->assertIsInt(file_put_contents($file, '// edited'));
+            }
+
+            $result = $this->createTsScaffoldTask(['directory' => $directory, 'force' => true])->runAction();
+
+            $this->assertContains('Table `abstract` skipped: its files would replace the base classes', $result);
+            foreach ($files as $file) {
+                $this->assertStringEqualsFile($file, '// edited');
+            }
+            $this->assertFileExists($directory . '/models/ProjectNotesModel.ts');
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testFailedWriteKeepsTheExistingFile(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+        $file = $directory . '/index.ts';
+
+        try {
+            $this->assertTrue(mkdir($file));
+            $this->assertTrue(touch($file . '/kept'));
+            set_error_handler(static fn(): bool => true);
+            try {
+                $this->createTsScaffoldTask()->saveFile($file, 'new', true);
+                $this->fail('The failed write must be reported.');
+            } catch (RuntimeException $exception) {
+                $this->assertStringContainsString($file, $exception->getMessage());
+            } finally {
+                restore_error_handler();
+            }
+            $this->assertFileExists($file . '/kept');
+            $this->assertSame([], glob($directory . '/*.tmp'));
         } finally {
             $this->removeDirectory($directory);
         }
