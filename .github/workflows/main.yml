@@ -228,7 +228,8 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ env.EXTENSIONS }}
-          tools: composer, psalm
+          # Pinned: each Psalm release can add checks that fail unchanged code.
+          tools: composer, psalm:6.24.0
 
       - name: Ensure Phalcon 5.25.0
         run: bash .github/scripts/install-phalcon.sh
