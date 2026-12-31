@@ -1579,7 +1579,11 @@ class AdditionalServiceProvidersTest extends AbstractUnit
 
     private function createFakeSessionAdapterClass(): string
     {
-        return get_class(new class implements \SessionHandlerInterface {
+        return get_class(new class implements
+            \SessionHandlerInterface,
+            \SessionIdInterface,
+            \SessionUpdateTimestampHandlerInterface
+        {
             public function __construct(mixed $factory = null, array $options = [])
             {
             }
@@ -1612,6 +1616,23 @@ class AdditionalServiceProvidersTest extends AbstractUnit
             public function gc(int $max_lifetime): int|false
             {
                 return 1;
+            }
+
+            // PHP defines this name in SessionIdInterface.
+            // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps
+            public function create_sid(): string
+            {
+                return bin2hex(random_bytes(16));
+            }
+
+            public function validateId(string $id): bool
+            {
+                return true;
+            }
+
+            public function updateTimestamp(string $id, string $data): bool
+            {
+                return true;
             }
         });
     }
