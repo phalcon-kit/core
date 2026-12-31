@@ -272,9 +272,12 @@ jobs:
   # PHP UNIT TEST
   unit-tests:
     strategy:
+      # Report every PHP version, even when one of them fails.
+      fail-fast: false
       matrix:
         php:
           - "8.5"
+          - "8.6"
         dependencies:
           - "lowest"
           - "highest"

@@ -24,6 +24,7 @@ release notes.
   patterns give the same results. Custom patterns now use PCRE syntax: byte
   ranges such as `\xA0-\xFF` still keep non-ASCII text, but rewrite patterns that
   use `\h` for hexadecimal digits, `\uHHHH`, `&&`, or nested character classes.
+- Run the unit tests on PHP 8.6 in CI, next to PHP 8.5.
 
 ## 4.3.1 - 2026-12-31
 
