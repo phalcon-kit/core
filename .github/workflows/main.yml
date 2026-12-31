@@ -347,6 +347,8 @@ jobs:
       - uses: ramsey/composer-install@v4
         with:
           dependency-versions: ${{ matrix.dependencies }}
+          # Swoole does not build on PHP 8.6 yet. Core's tests run without it.
+          composer-options: ${{ matrix.php == '8.6' && '--ignore-platform-req=ext-swoole' || '' }}
           custom-cache-suffix: phalcon-kit-composer
 
       - name: Set permissions and environment
