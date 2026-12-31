@@ -86,7 +86,7 @@ use Phalcon\Di\Di;
  * @method static array flattenKeys(array $collection = [], string $delimiter = '.', bool $lowerKey = true)
  * @method static array recursiveStrReplace(array $collection, array $replaces)
  * @method static string slugify(string $string, array $replace = [], string $delimiter = '-')
- * @method static string sanitizeUTF8(string $string, string $invalidUtf8Regex)
+ * @method static string sanitizeUTF8(string $string, string $invalidUtf8Regex = '[^\x20-\x7E\x{80}-\x{10FFFF}]')
  * @method static string removeNonPrintable(string $string, string $nonPrintableRegex = '[[:cntrl:]\r\n]', string $replacement = '')
  * @method static string normalizeLineBreaks(string $string, string $nonPrintableRegex = "\r\n", string $replacement = "\r")
  */

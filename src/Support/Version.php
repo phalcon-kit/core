@@ -40,6 +40,6 @@ class Version extends \Phalcon\Support\Version
     #[\Override]
     protected function getVersion(): array
     {
-        return [4, 3, 1, 4, 0];
+        return [4, 3, 2, 4, 0];
     }
 }

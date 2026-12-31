@@ -15,15 +15,16 @@ history, the old changelog, and committed file changes. Older Zemit-era entries
 are summarized where the commit history is too granular to be useful as
 release notes.
 
-## Unreleased
+## 4.3.2 - 2026-12-31
 
 ### Changed
 
 - Use PCRE instead of `mb_ereg_replace()`, which PHP 8.6 deprecates, in the
   `removeNonPrintable` and `sanitizeUTF8` helpers and in exports. Core's own
-  patterns give the same results. Custom patterns now use PCRE syntax: byte
-  ranges such as `\xA0-\xFF` still keep non-ASCII text, but rewrite patterns that
-  use `\h` for hexadecimal digits, `\uHHHH`, `&&`, or nested character classes.
+  patterns give the same results. Custom patterns now use PCRE syntax. Byte
+  ranges such as `\xA0-\xFF` in a character class keep their meaning, but check
+  patterns that use `\h`, `\v`, `\uHHHH`, `(?m)`, `&&`, nested character classes,
+  or that can match empty text.
 - Run the unit tests on PHP 8.6 in CI, next to PHP 8.5.
 
 ## 4.3.1 - 2026-12-31

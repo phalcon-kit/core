@@ -91,7 +91,7 @@ use PhalconKit\Support\Helper\Str\Slugify;
  * @method array flattenKeys(array $collection = [], string $delimiter = '.', bool $lowerKey = true)
  * @method array recursiveStrReplace(array $collection, array $replaces)
  * @method string slugify(string $string, array $replace = [], string $delimiter = '-')
- * @method string sanitizeUTF8(string $string, string $invalidUtf8Regex)
+ * @method string sanitizeUTF8(string $string, string $invalidUtf8Regex = '[^\x20-\x7E\x{80}-\x{10FFFF}]')
  * @method string removeNonPrintable(string $string, string $nonPrintableRegex = '[[:cntrl:]\r\n]', string $replacement = '')
  * @method string normalizeLineBreaks(string $string, string $nonPrintableRegex = "\r\n", string $replacement = "\r")
  */
