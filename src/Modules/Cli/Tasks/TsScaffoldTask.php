@@ -21,6 +21,14 @@ use PhalconKit\Mvc\Model;
 use PhalconKit\Support\Helper;
 use PhalconKit\Support\Slug;
 
+/**
+ * Generates a TypeScript folder of models, interfaces, and services from the database schema.
+ *
+ * Generated models and services extend `AbstractModel` and `AbstractService`.
+ * These two base files belong to the application: they are created when missing
+ * and never overwritten, even with `--force`, so shared behavior such as HTTP
+ * calls and authentication can be added there.
+ */
 class TsScaffoldTask extends Task
 {
     public string $cliDoc = <<<DOC
@@ -28,15 +36,25 @@ Usage:
   phalcon-kit cli ts-scaffold <action> [<params>...] [--force] [--table=<table>] [--directory=<directory>] [--namespace=<namespace>]
 
 Actions:
-  run                           Generate TypeScript models, interfaces, and services
-  generate-exports              Generate the index export files
+  run                           Generate TypeScript models, interfaces, services, and their base classes
+  generate-exports              Add missing exports to the index file of one directory
   get-definitions <name>        Return the TypeScript definitions for one model
 
 Options:
-  --force                       Overwrite existing files, including models and services
+  --force                       Overwrite existing files, including models, services, and index files,
+                                but never AbstractModel.ts and AbstractService.ts
   --directory=<directory>       SDK directory to generate into (Default: "./sdk/")
   --table=<table>               Comma separated list of tables to generate
   --namespace=<namespace>       Root namespace of the PHP models to read relations from (Default: "PhalconKit")
+
+Base classes:
+  models/AbstractModel.ts and services/AbstractService.ts are created when missing and are yours to edit.
+  AbstractService builds endpoint URLs but sends no requests: add your HTTP client and authentication there.
+  Delete a base file and run the task again to get a fresh copy.
+
+Requirements:
+  The generated code needs the npm packages class-transformer and reflect-metadata,
+  and "experimentalDecorators": true in tsconfig.json.
 
 
 DOC;
@@ -85,37 +103,62 @@ DOC;
         return $definitions;
     }
     
+    /**
+     * Export every TypeScript file of the `--directory` folder from its `index.ts`.
+     *
+     * Exports missing from an existing index are appended, so lines added by the
+     * application are kept; `--force` rewrites the file. Interfaces use
+     * `export type`, which compilers that transpile files one by one require.
+     *
+     * @return array{exports: list<string>, filePath: string, saved: bool} `saved` is
+     *     false when the index already exports every file.
+     */
     public function generateExportsAction(): array
     {
-        $ret = [];
-        
-        $directory = $this->dispatcher->getParameter('directory');
-        $files = glob($directory . '*.ts') ?: [];
+        $directory = $this->getDirectory();
+        $filePath = $directory . 'index.ts';
+        $force = (bool)($this->dispatcher->getParameter('force') ?? false);
+        $current = !$force && file_exists($filePath) ? (string)file_get_contents($filePath) : '';
         
         $exports = [];
-        foreach ($files as $file) {
+        $missing = [];
+        foreach (glob($directory . '*.ts') ?: [] as $file) {
             $fileName = pathinfo($file, PATHINFO_FILENAME);
-            if ($fileName !== 'index') {
-                $exports [] = "export {{$fileName}} from './{$fileName}'";
+            if ($fileName === 'index') {
+                continue;
+            }
+            
+            $keyword = str_ends_with($fileName, 'Interface') ? 'export type' : 'export';
+            $export = "{$keyword} {{$fileName}} from './{$fileName}'";
+            $exports [] = $export;
+            if (!str_contains($current, "'./{$fileName}'") && !str_contains($current, "\"./{$fileName}\"")) {
+                $missing [] = $export;
             }
         }
         
-        $interfacesExportPath = $directory . 'index.ts';
+        $lines = trim($current) === '' ? $missing : [rtrim($current), ...$missing];
         
-        $ret ['exports'] = $exports;
-        $ret ['filePath'] = $interfacesExportPath;
-        $ret ['saved'] = $this->saveFile($interfacesExportPath, implode("\n", $exports));
+        return [
+            'exports' => $exports,
+            'filePath' => $filePath,
+            'saved' => $missing !== [] && $this->saveFile($filePath, implode("\n", $lines), true),
+        ];
+    }
+    
+    /**
+     * Folder selected with `--directory`, with a trailing slash; defaults to `$path`.
+     */
+    private function getDirectory(): string
+    {
+        $directory = $this->dispatcher->getParameter('directory');
         
-        return $ret;
+        return is_string($directory) && $directory !== '' ? rtrim($directory, '/') . '/' : $this->path;
     }
     
     public function runAction(): array
     {
         $ret = [];
-        $directory = $this->dispatcher->getParameter('directory');
-        if (is_string($directory) && $directory !== '') {
-            $this->path = rtrim($directory, '/') . '/';
-        }
+        $this->path = $this->getDirectory();
         
         $exports = [
             'models' => [],
@@ -126,6 +169,15 @@ DOC;
         
         $force = $this->dispatcher->getParameter('force') ?? false;
         $whitelisted = array_filter(explode(',', $this->dispatcher->getParameter('table') ?? ''));
+        
+        // Base classes: owned by the application once created, so --force does not apply
+        if ($this->saveFile($this->path . $this->modelsPath . 'AbstractModel.ts', $this->createBaseModelOutput())) {
+            $ret [] = 'Base model `AbstractModel.ts` created';
+        }
+        if ($this->saveFile($this->path . $this->servicesPath . 'AbstractService.ts', $this->createBaseServiceOutput())) {
+            $ret [] = 'Base service `AbstractService.ts` created';
+        }
+        
         $tables = $this->db->listTables();
         foreach ($tables as $table) {
             if (!empty($whitelisted) && !in_array($table, $whitelisted)) {
@@ -203,6 +255,63 @@ DOC;
         $exports['abstracts'] [] = "export {{$definitions['abstract']['name']}} from './{$definitions['abstract']['name']}'";
     }
     
+    /**
+     * Creates the base class that every generated model extends.
+     */
+    public function createBaseModelOutput(): string
+    {
+        return <<<EOT
+/**
+ * Base class of every generated model.
+ *
+ * Created once by `ts-scaffold` and never overwritten: add what your models share here.
+ */
+export abstract class AbstractModel {
+}
+
+EOT;
+    }
+    
+    /**
+     * Creates the base class that every generated service extends.
+     *
+     * It describes the endpoint and builds its URLs. Sending requests is left to
+     * the application, which chooses its HTTP client and authentication.
+     */
+    public function createBaseServiceOutput(): string
+    {
+        $from = '../' . $this->modelsPath . 'AbstractModel';
+        return <<<EOT
+import type { AbstractModel } from '{$from}';
+
+/**
+ * Base class of every generated service.
+ *
+ * Created once by `ts-scaffold` and never overwritten: add your HTTP client,
+ * authentication, and the requests your services share here.
+ */
+export abstract class AbstractService {
+    /** Root URL of the API, such as `/api` or `https://api.example.com` */
+    baseUrl = '/api';
+
+    /** Path of the resource below the root URL */
+    abstract modelUrl: string;
+
+    /** Class to create from response data, for example with `plainToInstance()` */
+    abstract model: new () => AbstractModel;
+
+    /** Build the URL of an endpoint: `getUrl('find-with')` returns `/api/<modelUrl>/find-with` */
+    getUrl(endpoint = ''): string {
+        return [this.baseUrl, this.modelUrl, endpoint]
+            .map((part, index) => index === 0 ? part.replace(/\/+$/, '') : part.replace(/^\/+|\/+$/g, ''))
+            .filter((part, index) => index === 0 || part !== '')
+            .join('/');
+    }
+}
+
+EOT;
+    }
+    
     public function createInterfaceOutput(array $definitions, array $columns): string
     {
         $propertyItems = str_replace('!: ', ': ', $this->getPropertyItems($columns));
@@ -222,7 +331,7 @@ EOT;
         $propertyItems = $this->getPropertyItems($columns);
         return <<<EOT
 import { AbstractModel } from '../AbstractModel';
-import { {$definitions['interface']['name']} } from '$from';
+import type { {$definitions['interface']['name']} } from '$from';
 
 export class {$definitions['abstract']['name']} extends AbstractModel implements {$definitions['interface']['name']} {
 {$propertyItems}

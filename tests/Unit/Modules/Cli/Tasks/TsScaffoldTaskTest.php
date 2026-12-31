@@ -54,7 +54,7 @@ class TsScaffoldTaskTest extends AbstractUnit
             $abstractOutput
         );
         $this->assertStringContainsString(
-            "import { LegacyUserAccountsModelInterface } from './interfaces/LegacyUserAccountsModelInterface';\n",
+            "import type { LegacyUserAccountsModelInterface } from './interfaces/LegacyUserAccountsModelInterface';\n",
             $abstractOutput
         );
         $this->assertStringContainsString(
@@ -118,22 +118,7 @@ class TsScaffoldTaskTest extends AbstractUnit
     public function testRunWritesIntoTheRequestedDirectory(): void
     {
         $directory = $this->createTemporaryDirectory();
-        $columns = [$this->createColumn('id', Column::TYPE_INTEGER)];
-        $this->di?->set('db', new class ($columns) {
-            public function __construct(private readonly array $columns)
-            {
-            }
-
-            public function listTables(): array
-            {
-                return ['project_notes'];
-            }
-
-            public function describeColumns(string $table): array
-            {
-                return $this->columns;
-            }
-        });
+        $this->useTables(['project_notes']);
 
         try {
             $task = $this->createTsScaffoldTask(['directory' => $directory, 'namespace' => 'App']);
@@ -145,6 +130,127 @@ class TsScaffoldTaskTest extends AbstractUnit
             $this->assertFileExists($directory . '/services/ProjectNotesService.ts');
             $this->assertFileExists($directory . '/services/index.ts');
             $this->assertFileDoesNotExist('./sdk/models/ProjectNotesModel.ts');
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testGenerateExportsAppendsMissingExportsAndForceRewritesTheIndex(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+        $index = $directory . '/index.ts';
+
+        try {
+            $this->assertIsInt(file_put_contents($directory . '/Alpha.ts', ''));
+            $this->assertIsInt(file_put_contents($directory . '/Beta.ts', ''));
+            $this->assertIsInt(file_put_contents($directory . '/BetaInterface.ts', ''));
+            $this->assertIsInt(file_put_contents($index, "export * from \"./Alpha\"\nexport * from '../custom'\n"));
+
+            // No trailing slash: the option accepts both forms.
+            $task = $this->createTsScaffoldTask(['directory' => $directory]);
+            $this->assertTrue($task->generateExportsAction()['saved']);
+            $expected = <<<TS
+            export * from "./Alpha"
+            export * from '../custom'
+            export {Beta} from './Beta'
+            export type {BetaInterface} from './BetaInterface'
+            TS;
+            $this->assertStringEqualsFile($index, $expected);
+
+            $this->assertFalse($task->generateExportsAction()['saved']);
+            $this->assertStringEqualsFile($index, $expected);
+
+            $task = $this->createTsScaffoldTask(['directory' => $directory, 'force' => true]);
+            $this->assertTrue($task->generateExportsAction()['saved']);
+            $this->assertStringEqualsFile($index, <<<TS
+            export {Alpha} from './Alpha'
+            export {Beta} from './Beta'
+            export type {BetaInterface} from './BetaInterface'
+            TS);
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testRunCreatesTheBaseClassesTheGeneratedCodeImports(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+        $this->useTables(['project_notes']);
+
+        try {
+            $result = $this->createTsScaffoldTask(['directory' => $directory])->runAction();
+
+            $this->assertContains('Base model `AbstractModel.ts` created', $result);
+            $this->assertContains('Base service `AbstractService.ts` created', $result);
+            $this->assertStringContainsString(
+                'export abstract class AbstractModel {',
+                (string)file_get_contents($directory . '/models/AbstractModel.ts')
+            );
+
+            $service = (string)file_get_contents($directory . '/services/AbstractService.ts');
+            $this->assertStringContainsString("import type { AbstractModel } from '../models/AbstractModel';", $service);
+            $this->assertStringContainsString('export abstract class AbstractService {', $service);
+            $this->assertStringContainsString("part.replace(/\\/+$/, '')", $service);
+
+            $this->assertStringEqualsFile($directory . '/models/index.ts', <<<TS
+            export {AbstractModel} from './AbstractModel'
+            export {ProjectNotesModel} from './ProjectNotesModel'
+            TS);
+            $this->assertStringEqualsFile($directory . '/services/index.ts', <<<TS
+            export {AbstractService} from './AbstractService'
+            export {ProjectNotesService} from './ProjectNotesService'
+            TS);
+            $this->assertStringEqualsFile(
+                $directory . '/models/abstracts/interfaces/index.ts',
+                "export type {ProjectNotesModelInterface} from './ProjectNotesModelInterface'"
+            );
+            $this->assertRelativeImportsResolve($directory);
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testRunNeverOverwritesTheBaseClassesEvenWithForce(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+        $this->useTables(['project_notes']);
+
+        try {
+            $this->createTsScaffoldTask(['directory' => $directory])->runAction();
+            $edited = [$directory . '/models/AbstractModel.ts', $directory . '/services/AbstractService.ts'];
+            $regenerated = $directory . '/services/ProjectNotesService.ts';
+            foreach ([...$edited, $regenerated] as $file) {
+                $this->assertIsInt(file_put_contents($file, '// edited'));
+            }
+
+            $result = $this->createTsScaffoldTask(['directory' => $directory, 'force' => true])->runAction();
+
+            foreach ($edited as $file) {
+                $this->assertStringEqualsFile($file, '// edited');
+            }
+            $this->assertNotContains('Base model `AbstractModel.ts` created', $result);
+            $this->assertNotContains('Base service `AbstractService.ts` created', $result);
+            $this->assertStringContainsString('extends AbstractService', (string)file_get_contents($regenerated));
+        } finally {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    public function testRunExportsTablesAddedAfterTheFirstRun(): void
+    {
+        $directory = $this->createTemporaryDirectory();
+
+        try {
+            $this->useTables(['project_notes']);
+            $this->createTsScaffoldTask(['directory' => $directory])->runAction();
+            $this->useTables(['project_notes', 'project_tags']);
+            $this->createTsScaffoldTask(['directory' => $directory])->runAction();
+
+            $this->assertStringEqualsFile($directory . '/models/index.ts', <<<TS
+            export {AbstractModel} from './AbstractModel'
+            export {ProjectNotesModel} from './ProjectNotesModel'
+            export {ProjectTagsModel} from './ProjectTagsModel'
+            TS);
         } finally {
             $this->removeDirectory($directory);
         }
@@ -173,6 +279,45 @@ class TsScaffoldTaskTest extends AbstractUnit
             $this->assertSame('second', file_get_contents($file));
         } finally {
             $this->removeDirectory($directory);
+        }
+    }
+
+    /**
+     * Replace the database with one that lists these tables, each with an `id` column.
+     */
+    private function useTables(array $tables): void
+    {
+        $this->di?->remove('db');
+        $this->di?->set('db', new class ($tables, [$this->createColumn('id', Column::TYPE_INTEGER)]) {
+            public function __construct(private readonly array $tables, private readonly array $columns)
+            {
+            }
+
+            public function listTables(): array
+            {
+                return $this->tables;
+            }
+
+            public function describeColumns(string $table): array
+            {
+                return $this->columns;
+            }
+        });
+    }
+
+    /**
+     * Assert that every relative import or export of the generated files targets a generated file.
+     */
+    private function assertRelativeImportsResolve(string $directory): void
+    {
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($files as $file) {
+            preg_match_all("/ from '(\.[^']+)'/", (string)file_get_contents($file->getPathname()), $matches);
+            foreach ($matches[1] as $import) {
+                $this->assertFileExists($file->getPath() . '/' . $import . '.ts', $file->getFilename());
+            }
         }
     }
 

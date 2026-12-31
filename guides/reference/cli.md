@@ -218,15 +218,25 @@ Usage:
   phalcon-kit cli ts-scaffold <action> [<params>...] [--force] [--table=<table>] [--directory=<directory>] [--namespace=<namespace>]
 
 Actions:
-  run                           Generate TypeScript models, interfaces, and services
-  generate-exports              Generate the index export files
+  run                           Generate TypeScript models, interfaces, services, and their base classes
+  generate-exports              Add missing exports to the index file of one directory
   get-definitions <name>        Return the TypeScript definitions for one model
 
 Options:
-  --force                       Overwrite existing files, including models and services
+  --force                       Overwrite existing files, including models, services, and index files,
+                                but never AbstractModel.ts and AbstractService.ts
   --directory=<directory>       SDK directory to generate into (Default: "./sdk/")
   --table=<table>               Comma separated list of tables to generate
   --namespace=<namespace>       Root namespace of the PHP models to read relations from (Default: "PhalconKit")
+
+Base classes:
+  models/AbstractModel.ts and services/AbstractService.ts are created when missing and are yours to edit.
+  AbstractService builds endpoint URLs but sends no requests: add your HTTP client and authentication there.
+  Delete a base file and run the task again to get a fresh copy.
+
+Requirements:
+  The generated code needs the npm packages class-transformer and reflect-metadata,
+  and "experimentalDecorators": true in tsconfig.json.
 ```
 
 ## `user`
