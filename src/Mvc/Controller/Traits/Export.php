@@ -240,7 +240,7 @@ trait Export
                 $value = html_entity_decode($value, ENT_QUOTES, 'UTF-8');
                 
                 // Enforce and sanitize UTF-8 encoding (except new lines)
-                $value = Helper::sanitizeUTF8($value, '[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]');
+                $value = Helper::sanitizeUTF8($value, '[^\x09\x0A\x0D\x20-\x7E\x{80}-\x{10FFFF}]');
                 
                 // Escape special characters if forcing raw value
                 if ($forceRawValue && isset($value[0]) && in_array($value[0], ['=', '+', '-', '@'])) {

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PhalconKit\Support\Helper\Str;
 
+use PhalconKit\Support\MultibyteRegex;
+
 /**
  * Remove non-printable characters from text.
  *
@@ -26,19 +28,14 @@ class RemoveNonPrintable
      * Replace characters matching the non-printable regex.
      *
      * @param string $string Input text.
-     * @param string $nonPrintableRegex Multibyte regex passed to
-     *     `mb_ereg_replace()`.
-     * @param string $replacement Replacement text for matched characters.
+     * @param string $nonPrintableRegex PCRE pattern without delimiters.
+     * @param string $replacement Replacement text for matched characters. `\0`
+     *     to `\9` insert matched groups.
      *
      * @return string Sanitized text, or an empty string when replacement fails.
      */
     public function __invoke(string $string, string $nonPrintableRegex = '[[:cntrl:]' . PHP_EOL . ']', string $replacement = ''): string
     {
-        // PCRE reads `\xA0-\xFF` differently, so callers' multibyte patterns
-        // cannot be passed to preg_replace() unchanged.
-        /** @psalm-suppress DeprecatedFunction */
-        $result = mb_ereg_replace($nonPrintableRegex, $replacement, $string);
-
-        return is_string($result) ? $result : '';
+        return MultibyteRegex::replace($nonPrintableRegex, $replacement, $string) ?? '';
     }
 }
