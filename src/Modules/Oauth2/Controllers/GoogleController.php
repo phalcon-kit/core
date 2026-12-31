@@ -15,7 +15,9 @@ namespace PhalconKit\Modules\Oauth2\Controllers;
 
 class GoogleController extends AbstractController
 {
+    #[\Override]
     public string $providerName = self::PROVIDER_GOOGLE;
     
+    #[\Override]
     public string $sessionKey = 'oauth2-google-state';
 }

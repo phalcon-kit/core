@@ -15,6 +15,24 @@ history, the old changelog, and committed file changes. Older Zemit-era entries
 are summarized where the commit history is too granular to be useful as
 release notes.
 
+## Unreleased
+
+### Changed
+
+- Run static analysis in CI with Psalm 7.61.0. Taint analysis stays in its own
+  step: Psalm 7 enables it by default, and a taint run that writes a SARIF
+  report in GitHub Actions exits with 0 even when it finds errors.
+- Declare the `filter` extension that Core already uses, and suggest `openssl`
+  for the crypt service.
+- Throw `InvalidArgumentException` for a `ModuleRoute` without a module or a
+  hostname, and `ServiceException` for a router without a config or a default
+  DI container. Both failed with an unrelated PHP error before.
+
+### Fixed
+
+- Return the unminified page when `View::getContent()` minifies content that is
+  not valid UTF-8. It returned an empty page before.
+
 ## 4.3.0 - 2026-12-31
 
 ### Changed

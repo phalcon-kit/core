@@ -359,7 +359,7 @@ DOC;
     private function normalizeCliMessage(MessageInterface $message): array
     {
         return [
-            'message' => (string) $message->getMessage(),
+            'message' => $message->getMessage(),
             'field' => $this->normalizeCliMessageValue($message->getField()),
             'type' => $this->normalizeCliMessageValue($message->getType()),
             'code' => $message->getCode(),

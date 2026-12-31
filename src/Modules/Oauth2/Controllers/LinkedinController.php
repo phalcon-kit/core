@@ -15,7 +15,9 @@ namespace PhalconKit\Modules\Oauth2\Controllers;
 
 class LinkedinController extends AbstractController
 {
+    #[\Override]
     public string $providerName = self::PROVIDER_LINKEDIN;
     
+    #[\Override]
     public string $sessionKey = 'oauth2-linkedin-state';
 }

@@ -44,6 +44,7 @@ use Psr\Http\Message\ResponseInterface;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'openAi';
     
     /**

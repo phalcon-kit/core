@@ -35,6 +35,7 @@ class Color extends AbstractValidator implements ValidatorInterface
      *
      * @var string
      */
+    #[\Override]
     protected $template = 'Field :field must be a valid color in hexadecimal format (e.g., #RRGGBB)';
     
     /**

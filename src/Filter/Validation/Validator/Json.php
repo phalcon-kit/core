@@ -36,6 +36,7 @@ class Json extends AbstractValidator implements ValidatorInterface
      *
      * @var string
      */
+    #[\Override]
     protected $template = 'Field :field must be a valid json format';
     
     /**

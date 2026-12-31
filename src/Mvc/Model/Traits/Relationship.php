@@ -517,7 +517,7 @@ trait Relationship
             // compatibility. In strict mode, only complex payloads that are
             // not known model columns are treated as relation mistakes because
             // scalar keys still need to pass through native model assignment.
-            if (!$relation) {
+            if (!$relation instanceof RelationInterface) {
                 if (
                     $this->isStrictRelatedAssignment()
                     && $this->isRelationPayload($relationData)
@@ -897,7 +897,7 @@ trait Relationship
         foreach ($related as $alias => $record) {
             $relation = $modelsManager->getRelationByAlias($className, $alias);
             
-            if ($relation) {
+            if ($relation instanceof RelationInterface) {
                 $type = $relation->getType();
                 
                 // Only belongsTo are stored before save the master record
@@ -1312,6 +1312,7 @@ trait Relationship
             }
             
             // Set intermediate model columns values
+            assert($intermediateModel instanceof Model);
             foreach ($relationFields as $relationFieldKey => $relationField) {
                 $intermediateModel->writeAttribute($intermediateFields[$relationFieldKey], $this->readAttribute($relationField));
                 $intermediateValue = $recordAfter->readAttribute($referencedFields[$relationFieldKey]);
@@ -1492,8 +1493,6 @@ trait Relationship
     {
         assert($this instanceof ModelInterface);
         foreach ($messages as $message) {
-            assert($message instanceof Message);
-            
             $message->setMetaData([
                 'index' => $this->rebuildMessageIndex($message, $index),
                 'context' => $this->rebuildMessageContext($message, $context),

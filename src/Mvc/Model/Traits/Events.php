@@ -27,6 +27,9 @@ trait Events
     
     abstract public function fireEventCancel(string $eventName): bool;
 
+    /**
+     * @return ResultsetInterface&\Traversable<mixed, mixed>
+     */
     private static function ensureTraversableResultset(ResultsetInterface $resultset): ResultsetInterface&\Traversable
     {
         if (!$resultset instanceof \Traversable) {
@@ -44,7 +47,7 @@ trait Events
      *     public signature stays broad to match PhalconKit's patched Phalcon
      *     model stubs, while callers normally pass an array, string, integer
      *     primary key, or null.
-     * @return ResultsetInterface&\Traversable Returns the result set, or an empty result set if the operation is canceled.
+     * @return ResultsetInterface&\Traversable<mixed, mixed> Returns the result set, or an empty result set if the operation is canceled.
      */
     #[\Override]
     public static function find(mixed $parameters = null): ResultsetInterface

@@ -64,6 +64,14 @@ class ViewTest extends AbstractUnit
         $this->assertSame('<!--[if IE]>keep<![endif]--><div>ok</div>', $view->getContent(true));
     }
 
+    public function testMinifyKeepsContentThatIsNotValidUtf8(): void
+    {
+        $view = new View();
+        $view->setContent("<p>caf\xE9  ok</p>");
+
+        $this->assertSame("<p>caf\xE9  ok</p>", $view->getContent(true));
+    }
+
     public function testRenderFallsBackToSluggedTemplateName(): void
     {
         $view = $this->createViewWithTemplate('record-status/list-items.phtml', 'Hello <?= $name ?>');

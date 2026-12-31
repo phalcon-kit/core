@@ -8,6 +8,11 @@
   ~ file that was distributed with this source code.
   -->
 
+<!--
+  ~ Taint analysis stays off here because composer psalm:taint runs it. Psalm 7
+  ~ enables it by default, and a taint run that writes a SARIF report in GitHub
+  ~ Actions exits with 0 even when it finds errors.
+  -->
 <psalm
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xmlns="https://getpsalm.org/schema/config"
@@ -15,6 +20,7 @@
         xmlns:xi="http://www.w3.org/2001/XInclude"
         phpVersion="8.5"
         errorLevel="2"
+        runTaintAnalysis="false"
         resolveFromConfigFile="true"
         findUnusedBaselineEntry="true"
         findUnusedCode="false"

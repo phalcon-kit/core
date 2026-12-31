@@ -33,6 +33,15 @@ class SanitizeUTF8Test extends AbstractUnit
         $this->assertSame("Caf\xC3\xA9", $sanitize($input));
     }
 
+    public function testInvokeKeepsNonLatinScriptsAndEmoji(): void
+    {
+        $sanitize = new SanitizeUTF8();
+        $text = "\u{041F}\u{0440} \u{4F60}\u{597D} \u{0645} \u{1F331}";
+
+        $this->assertSame($text, $sanitize($text));
+        $this->assertSame($text, $sanitize($text, '[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]'));
+    }
+
     public function testInvokeSupportsCustomInvalidCharacterPattern(): void
     {
         $sanitize = new SanitizeUTF8();

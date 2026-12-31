@@ -16,6 +16,7 @@ namespace PhalconKit\Mvc\Model\Traits;
 use Phalcon\Contracts\Db\Adapter\Adapter as AdapterContract;
 use Phalcon\Mvc\Model\Query\Builder;
 use PhalconKit\Di\ServiceResolver;
+use PhalconKit\Exception\RuntimeException;
 use PhalconKit\Exception\ServiceException;
 use PhalconKit\Mvc\Model\ManagerInterface;
 
@@ -43,6 +44,7 @@ trait Count
      * @return int Total row count reported by the database.
      * @throws ServiceException When the default DI, models manager, or database
      *     service cannot be resolved through the PhalconKit DI contract.
+     * @throws RuntimeException When the database returns no result object.
      */
     public static function subCount(mixed $find): int
     {
@@ -69,6 +71,10 @@ trait Count
         $db = ServiceResolver::fromDefault('db', AdapterContract::class, context: 'model count helpers');
         $result = $db->query($rawSql, $querySql['bind'], $querySql['bindTypes']);
         
+        if (is_bool($result)) {
+            throw new RuntimeException('The database returned no result for the count query.');
+        }
+
         // Fetch the total count
         $row = $result->fetch();
         

@@ -30,10 +30,16 @@ use PhalconKit\Support\Php;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'config';
     
     /**
      * Optional provider-local config reference for custom subclasses.
+     *
+     * Core never assigns it, and its type cannot change without breaking
+     * subclasses that redeclare it.
+     *
+     * @psalm-suppress PropertyNotSetInConstructor
      */
     protected ConfigInterface $config;
     

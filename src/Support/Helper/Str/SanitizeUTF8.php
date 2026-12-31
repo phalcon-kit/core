@@ -41,6 +41,9 @@ class SanitizeUTF8
         $string = mb_convert_encoding($string, 'UTF-8', $encoding) ?: '';
         
         // Remove invalid UTF-8 characters
+        // PCRE reads `\xA0-\xFF` differently, so callers' multibyte patterns
+        // cannot be passed to preg_replace() unchanged.
+        /** @psalm-suppress DeprecatedFunction */
         $sanitized = mb_ereg_replace($invalidUtf8Regex, '', $string);
         
         return $sanitized ?: '';

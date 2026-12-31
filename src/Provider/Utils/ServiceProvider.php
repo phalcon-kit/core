@@ -26,6 +26,7 @@ use PhalconKit\Support\Utils;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'utils';
     
     /**

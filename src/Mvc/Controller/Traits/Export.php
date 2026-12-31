@@ -350,6 +350,7 @@ trait Export
 
         // League CSV 9.30 replaces the enclosure methods with setQuoting().
         // Applications can still install an older version.
+        /** @psalm-suppress RedundantCondition, DeprecatedMethod */
         // @phpstan-ignore function.alreadyNarrowedType
         if (method_exists($csv, 'setQuoting')) {
             $csv->setQuoting($necessaryEnclosure ? Quoting::Minimal : Quoting::All);

@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace PhalconKit\Tests\Unit\Mvc\Router;
 
 use Phalcon\Mvc\Router\RouteInterface;
+use PhalconKit\Exception\InvalidArgumentException;
 use PhalconKit\Mvc\Router\ModuleRoute;
 use PhalconKit\Tests\Unit\AbstractUnit;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ModuleRouteTest extends AbstractUnit
 {
@@ -54,6 +56,46 @@ class ModuleRouteTest extends AbstractUnit
         $this->assertSame('/{locale:(en)}[/]{0,1}', $routes['locale-api-example-test']->getPattern());
         $this->assertSame('/en/:controller/:action/:params', $routes['en-api-example-test-controller-action']->getPattern());
         $this->assertCount(9, $routes);
+    }
+
+    public function testHostnameRoutesDoNotNeedAModule(): void
+    {
+        $routes = $this->getRoutesByName(new ModuleRoute(['controller' => 'index'], [], 'api.example.test'));
+
+        $this->assertSame('/', $routes['api-example-test']->getPattern());
+        $this->assertCount(3, $routes);
+    }
+
+    public function testEmptyModuleRegistersRootRoutes(): void
+    {
+        $routes = $this->getRoutesByName(new ModuleRoute(['module' => '']));
+
+        $this->assertSame('/', $routes['']->getPattern());
+        $this->assertCount(3, $routes);
+    }
+
+    /**
+     * @param array<string, mixed>|string|null $paths
+     */
+    #[DataProvider('pathsWithoutModule')]
+    public function testRejectsRoutesWithoutModuleOrHostname(array|string|null $paths): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A module route needs a "module" path or a hostname.');
+
+        new ModuleRoute($paths);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>|string|null}>
+     */
+    public static function pathsWithoutModule(): array
+    {
+        return [
+            'no paths' => [null],
+            'string paths' => ['Index::index'],
+            'module missing' => [['controller' => 'index']],
+        ];
     }
 
     /**

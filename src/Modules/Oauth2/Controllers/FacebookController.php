@@ -15,7 +15,9 @@ namespace PhalconKit\Modules\Oauth2\Controllers;
 
 class FacebookController extends AbstractController
 {
+    #[\Override]
     public string $providerName = self::PROVIDER_FACEBOOK;
     
+    #[\Override]
     public string $sessionKey = 'oauth2-facebook-state';
 }

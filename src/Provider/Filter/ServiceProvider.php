@@ -34,6 +34,7 @@ class ServiceProvider extends AbstractServiceProvider
     /**
      * DI service name for the shared filter locator.
      */
+    #[\Override]
     protected string $serviceName = 'filter';
     
     /**

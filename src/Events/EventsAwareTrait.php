@@ -47,10 +47,13 @@ trait EventsAwareTrait
     
     /**
      * Get the events manager.
+     *
+     * Falls back to the default DI service. Null means no manager was set and
+     * no default DI exists; `fire()` reports that case as an exception.
      */
     public function getEventsManager(): ?EventsManagerContract
     {
-        $this->eventsManager ??= Di::getDefault()->get('eventsManager');
+        $this->eventsManager ??= Di::getDefault()?->get('eventsManager');
         return $this->eventsManager;
     }
     

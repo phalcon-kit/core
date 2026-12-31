@@ -24,5 +24,6 @@ use PhalconKit\Provider\Cache\ServiceProvider as CacheServiceProvider;
  */
 class ServiceProvider extends CacheServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'modelsCache';
 }

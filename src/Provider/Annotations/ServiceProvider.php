@@ -33,6 +33,7 @@ use PhalconKit\Provider\AbstractServiceProvider;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'annotations';
     
     /**

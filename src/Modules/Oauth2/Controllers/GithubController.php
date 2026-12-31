@@ -15,7 +15,9 @@ namespace PhalconKit\Modules\Oauth2\Controllers;
 
 class GithubController extends AbstractController
 {
+    #[\Override]
     public string $providerName = self::PROVIDER_GITHUB;
     
+    #[\Override]
     public string $sessionKey = 'oauth2-github-state';
 }

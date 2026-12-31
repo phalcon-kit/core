@@ -58,7 +58,8 @@ trait Impersonation
         $validation = new Validation();
         $validation->add('userId', new PresenceOf(['message' => 'required']));
         $validation->add('userId', new Numericality(['message' => 'not-numeric']));
-        $messages = $validation->validate($params);
+        $validation->validate($params);
+        $messages = $validation->getMessages();
         $statelessJwt = [];
         
         // Legacy default: only admin/dev roles can impersonate users. A

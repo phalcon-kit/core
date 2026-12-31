@@ -31,6 +31,7 @@ class DatabaseTask extends Task
 {
     use DatabaseTrait;
     
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli database main

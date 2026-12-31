@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PhalconKit\Mvc\Router;
 
 use Phalcon\Mvc\Router\Group as RouterGroup;
+use PhalconKit\Exception\InvalidArgumentException;
 use PhalconKit\Support\Slug;
 
 /**
@@ -47,6 +48,7 @@ class ModuleRoute extends RouterGroup
      *     paths. PhalconKit expects at least `module` in normal module usage.
      * @param list<string> $locale Locale prefixes to register.
      * @param string|null $hostname Optional hostname constraint.
+     * @throws InvalidArgumentException When neither a module nor a hostname is given.
      */
     public function __construct(array|string|null $paths = null, array $locale = [], ?string $hostname = null)
     {
@@ -68,7 +70,14 @@ class ModuleRoute extends RouterGroup
     {
         $hostname = $this->getHostname();
         $path = $this->getPaths();
-        $module = $path['module'];
+        $module = is_array($path) ? $path['module'] ?? null : null;
+        if (!is_string($module)) {
+            if (!$hostname) {
+                throw new InvalidArgumentException('A module route needs a "module" path or a hostname.');
+            }
+            $module = '';
+        }
+
         
         $mainRoutePrefix = $hostname ? '' : '/' . $module;
         $mainNamePrefix = $hostname ? Slug::generate($hostname) : $module;

@@ -72,8 +72,7 @@ class Config extends \Phalcon\Config\Config implements ConfigInterface
      * data where applications need to extend list values instead of replacing
      * the whole list.
      *
-     * @param array|PhalconConfigInterface $toMerge Data to merge into this
-     *     config.
+     * @param mixed $toMerge Array or config data to merge into this config.
      * @param bool $append Use PhalconKit append-aware merge semantics.
      *
      * @return PhalconConfigInterface The current mutated config instance.

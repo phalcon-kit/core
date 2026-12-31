@@ -297,7 +297,7 @@ final class EagerLoad
                     }
 
                     if ($isSingle) {
-                        $indexedRecords[$referencedKey] = $record;
+                        $indexedRecords[$referencedKey] = [$record];
                     }
                     else {
                         $indexedRecords[$referencedKey][] = $record;
@@ -308,7 +308,8 @@ final class EagerLoad
                     $referencedFieldValue = $this->getRelationKey($this->requireEntity($record), $relField);
 
                     if ($referencedFieldValue !== null && isset($indexedRecords[$referencedFieldValue])) {
-                        $this->assignRelation($record, $alias, $indexedRecords[$referencedFieldValue]);
+                        $relatedRecords = $indexedRecords[$referencedFieldValue];
+                        $this->assignRelation($record, $alias, $isSingle ? $relatedRecords[0] : $relatedRecords);
                     }
                     else {
                         $this->assignRelation($record, $alias, $isSingle ? null : []);
@@ -318,6 +319,9 @@ final class EagerLoad
             }
         }
 
+        // Constraints that select columns return Row objects, which are valid
+        // relation values but cannot be the subject of a nested eager load.
+        /** @psalm-suppress InvalidPropertyAssignmentValue */
         $this->subject = $records;
 
         return $this;

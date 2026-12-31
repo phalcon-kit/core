@@ -23,6 +23,8 @@ namespace PhalconKit\Provider\DatabaseReadOnly;
  */
 class ServiceProvider extends \PhalconKit\Provider\Database\ServiceProvider
 {
+    #[\Override]
     protected ?string $driverName = 'readonly';
+    #[\Override]
     protected string $serviceName = 'dbr';
 }

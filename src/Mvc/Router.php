@@ -17,6 +17,7 @@ use Phalcon\Di\Di;
 use Phalcon\Mvc\RouterInterface as PhalconMvcRouterInterface;
 use PhalconKit\Config\ConfigInterface;
 use PhalconKit\Exception\ConfigurationException;
+use PhalconKit\Exception\ServiceException;
 use PhalconKit\Mvc\Router\ModuleRoute;
 use PhalconKit\Router\RouterInterface;
 
@@ -64,13 +65,18 @@ class Router extends \Phalcon\Mvc\Router implements PhalconMvcRouterInterface, R
      *     registered during construction.
      * @param ConfigInterface|null $config Optional config service. When omitted
      *     the default DI `config` service is used.
+     * @throws ServiceException When no config is given and no default DI exists.
      */
     public function __construct(bool $defaultRoutes = true, ?ConfigInterface $config = null)
     {
         parent::__construct(false);
         
         // set the config
-        $this->setConfig($config ?? Di::getDefault()->get('config'));
+        $di = Di::getDefault();
+        if ($config === null && $di === null) {
+            throw new ServiceException('The router needs a config argument or a default DI container with a config service.');
+        }
+        $this->setConfig($config ?? $di->get('config'));
         
         // Set default routes
         if ($defaultRoutes) {

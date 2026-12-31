@@ -47,6 +47,7 @@ class ServiceProvider extends AbstractServiceProvider
         PHPMailer::ENCRYPTION_STARTTLS,
     ];
 
+    #[\Override]
     protected string $serviceName = 'mailer';
 
     /**

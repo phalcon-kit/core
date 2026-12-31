@@ -401,8 +401,8 @@ final class Loader
     {
         uksort($this->eagerLoads, 'strcmp');
         
-        $di = Di::getDefault();
-        $mM = $di['modelsManager'];
+        $di = Di::getDefault() ?? throw new RuntimeException('Eager loading requires a default DI container.');
+        $mM = $di->getShared('modelsManager');
         
         $eagerLoads = $resolvedRelations = [];
         

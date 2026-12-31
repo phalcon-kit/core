@@ -27,6 +27,7 @@ use PhalconKit\Support\Models;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'models';
     
     /**

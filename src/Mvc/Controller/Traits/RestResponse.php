@@ -311,6 +311,8 @@ trait RestResponse
         
         if ($this->request->isGet() && $code === 200 && $lifetime > 0) {
             if ($cacheConfig['etag'] ?? false) {
+                // An ETag only detects changed content; it is not a security check.
+                /** @psalm-suppress WeakHash */
                 $etag = hash($cacheConfig['etagAlgo'] ?? 'md5', json_encode($payload, JSON_UNESCAPED_SLASHES) ?: '');
                 $this->response->setEtag($etag);
                 
@@ -373,10 +375,10 @@ trait RestResponse
                 'loaded_extensions' => get_loaded_extensions(),
                 'ini' => ini_get_all(null, false),
             ],
-            'phalcon' => [
-                ...$this->config->pathToArray('phalcon') ?? [],
-                'ini' => ini_get_all('phalcon', false)
-            ],
+            'phalcon' => array_merge(
+                $this->config->pathToArray('phalcon') ?? [],
+                ['ini' => ini_get_all('phalcon', false)]
+            ),
             'phalcon-kit' => $this->config->pathToArray('core'),
             'app' => $this->config->pathToArray('app'),
             'identity' => $this->identity->getIdentity(),

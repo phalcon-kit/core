@@ -110,7 +110,7 @@ final class UsageCapture
             return $response;
         }
 
-        /** @var array<string, true> $seen */
+        /** @var array<string, bool> $seen */
         $seen = [];
         $observer = function (string $json) use ($expectedId, &$seen): void {
             $this->captureJson($json, $expectedId, $seen);
@@ -123,7 +123,7 @@ final class UsageCapture
         ));
     }
 
-    /** @param array<string, true> $seen */
+    /** @param array<string, bool> $seen */
     private function captureJson(string $json, ?string $expectedId, array &$seen): void
     {
         try {

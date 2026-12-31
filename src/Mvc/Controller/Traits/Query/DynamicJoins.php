@@ -157,7 +157,7 @@ trait DynamicJoins
             }
             
             // prepare field without array brackets
-            $filteredField = preg_replace('/\[[^\]]*\](?=\.)/', '', (string)$filter['field']) ?? '';
+            $filteredField = preg_replace('/\[[^\]]*\](?=\.)/', '', $filter['field']) ?? '';
             $prospectAlias = preg_replace('/\.[^.]*$/', '', $filteredField) ?? '';
 
             foreach ($dynamicJoins as $dynamicJoinAlias => $dynamicJoin) {

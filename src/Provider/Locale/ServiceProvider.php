@@ -39,6 +39,7 @@ class ServiceProvider extends AbstractServiceProvider
         'allowed' => ['en'],
     ];
     
+    #[\Override]
     protected string $serviceName = 'locale';
     
     /**

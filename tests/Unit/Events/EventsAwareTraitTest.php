@@ -15,6 +15,7 @@ namespace PhalconKit\Tests\Unit\Events;
 
 use Phalcon\Contracts\Events\Manager as EventsManagerContract;
 use Phalcon\Contracts\Events\Event as EventContract;
+use Phalcon\Di\Di as PhalconDi;
 use Phalcon\Events\Event;
 use Phalcon\Events\Manager;
 use PhalconKit\Events\EventsAwareTrait;
@@ -47,6 +48,17 @@ class EventsAwareTraitTest extends AbstractUnit
         $this->assertInstanceOf(Manager::class, $manager);
     }
     
+    public function testMissingDefaultContainerIsReportedByFire(): void
+    {
+        PhalconDi::reset();
+
+        $this->assertNull($this->events->getEventsManager());
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(EventsManagerContract::class);
+
+        $this->events->fire('missingContainer');
+    }
+
     public function testGetEventsPrefix(): void
     {
         $this->assertIsString($this->events->getEventsPrefix());

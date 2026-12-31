@@ -30,6 +30,7 @@ use PhalconKit\Modules\Cli\Task;
  */
 class HelpTask extends Task
 {
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli help cache

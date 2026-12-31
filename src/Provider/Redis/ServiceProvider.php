@@ -28,6 +28,7 @@ use Redis;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'redis';
 
     /**

@@ -33,6 +33,7 @@ class ScaffoldTask extends Task
     use ScaffoldTrait;
     use DescribesTrait;
     
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli scaffold <action> [--force] [--directory=<directory>] [--namespace=<namespace>]
@@ -1025,8 +1026,6 @@ PHP;
                 }
 
                 foreach ($columns as $column) {
-                    assert($column instanceof ColumnContract);
-
                     if ($otherColumnName === $table . '_' . $column->getName()) {
                         $aliases[strtolower($relationAlias)] = true;
                         continue 3;

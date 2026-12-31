@@ -21,11 +21,11 @@ class Mysql extends \Phalcon\Db\Adapter\Pdo\Mysql
     /**
      * Overrides the executePrepared method to rewrite duplicate placeholders.
      *
-     * @param \PDOStatement $statement The original PDO statement.
+     * @param \PDOStatement<mixed> $statement The original PDO statement.
      * @param array $placeholders An array of bind values.
      * @param array $dataTypes An array of bind types.
      *
-     * @return \PDOStatement
+     * @return \PDOStatement<mixed>
      */
     #[\Override]
     public function executePrepared(\PDOStatement $statement, array $placeholders, array $dataTypes = []): \PDOStatement

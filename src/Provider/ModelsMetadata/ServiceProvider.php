@@ -32,6 +32,7 @@ use PhalconKit\Support\Php;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'modelsMetadata';
     
     /**

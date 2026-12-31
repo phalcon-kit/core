@@ -21,6 +21,7 @@ use PhalconKit\Support\Utils;
 
 class DataLifeCycleTask extends Task
 {
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli data-life-cycle <action> [<params> ...]

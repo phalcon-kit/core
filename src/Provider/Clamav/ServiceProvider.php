@@ -29,6 +29,7 @@ use Xenolope\Quahog\Client;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'clamav';
     
     /**

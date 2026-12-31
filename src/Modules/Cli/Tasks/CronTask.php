@@ -17,6 +17,7 @@ use PhalconKit\Modules\Cli\Task;
 
 class CronTask extends Task
 {
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli cron <action> [<params> ...]

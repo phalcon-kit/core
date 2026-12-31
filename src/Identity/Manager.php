@@ -303,7 +303,7 @@ class Manager extends Injectable implements ManagerInterface, OptionsInterface, 
             return ['messages' => $validation->getMessages()];
         }
 
-        $user = $this->findUserByEmail($params['email']);
+        $user = $this->findUserByEmail($params['email'] ?? '');
         if (!$redeeming) {
             if (!$user || $user->isDeleted()) {
                 return [];
@@ -334,7 +334,7 @@ class Manager extends Injectable implements ManagerInterface, OptionsInterface, 
         $record = $user?->getResetToken();
         if (!$user || $user->isDeleted() || !is_string($record)
             || !$this->validatePasswordResetToken($user, $record, $params['resetToken'])
-            || !$this->persistPasswordReset($user, $record, $params['password'])
+            || !$this->persistPasswordReset($user, $record, $params['password'] ?? '')
         ) {
             $validation->appendMessage(new Message('Invalid or expired reset token', 'token', 'NotValid', 400));
             return ['messages' => $validation->getMessages()];

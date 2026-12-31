@@ -41,6 +41,7 @@ class ServiceProvider extends AbstractServiceProvider
      */
     public int $defaultHash = PhalconSecurity::CRYPT_ARGON2ID;
     
+    #[\Override]
     protected string $serviceName = 'security';
     
     /**

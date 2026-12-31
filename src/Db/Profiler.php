@@ -81,7 +81,7 @@ class Profiler extends \Phalcon\Db\Profiler
                     'sqlBindTypes' => $profile->getSqlBindTypes(),
                     'initialTime' => $profile->getInitialTime(),
                     'finalTime' => $profile->getFinalTime(),
-                    'elapsedSeconds' => $profile->getTotalElapsedSeconds() / 1000000000,
+                    'elapsedSeconds' => $profile->getTotalElapsedSeconds() / 1000000000.0,
                 ];
             }
         }

@@ -15,5 +15,6 @@ namespace PhalconKit\Modules\Frontend;
 
 class Module extends \PhalconKit\Mvc\Module
 {
+    #[\Override]
     public string $name = self::NAME_FRONTEND;
 }

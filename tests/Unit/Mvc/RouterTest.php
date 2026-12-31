@@ -16,8 +16,10 @@ namespace PhalconKit\Tests\Unit\Mvc;
 use PhalconKit\Bootstrap\Config;
 use PhalconKit\Bootstrap\Router as BootstrapRouter;
 use PhalconKit\Exception\ConfigurationException;
+use PhalconKit\Exception\ServiceException;
 use PhalconKit\Mvc\Router;
 use PhalconKit\Tests\Unit\AbstractUnit;
+use Phalcon\Di\Di as PhalconDi;
 use Phalcon\Mvc\Router\RouteInterface;
 
 class RouterTest extends AbstractUnit
@@ -38,6 +40,16 @@ class RouterTest extends AbstractUnit
         $this->assertInstanceOf(\PhalconKit\Mvc\Router::class, $this->router);
     }
     
+    public function testConstructorReportsMissingConfigAndContainer(): void
+    {
+        PhalconDi::reset();
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionMessage('The router needs a config argument or a default DI container');
+
+        new Router();
+    }
+
     public function testToArray(): void
     {
         $routerToArray = $this->router->toArray();

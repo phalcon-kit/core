@@ -372,7 +372,7 @@ trait Model
             return sprintf('[%s].[%s]%s', $modelName, $segments[0], $direction);
         }
 
-        return sprintf('[%s].[%s]%s', $segments[0], $segments[1] ?? '', $direction);
+        return vsprintf('[%s].[%s]', $segments) . $direction;
     }
     
     /**

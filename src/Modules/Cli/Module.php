@@ -15,5 +15,6 @@ namespace PhalconKit\Modules\Cli;
 
 class Module extends \PhalconKit\Cli\Module
 {
+    #[\Override]
     public string $name = self::NAME_CLI;
 }

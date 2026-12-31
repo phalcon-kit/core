@@ -29,6 +29,7 @@ use Phalcon\Mvc\ViewInterface;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'volt';
     
     /**

@@ -627,8 +627,9 @@ DOC;
      */
     public function handleApplication(Application $application): ?string
     {
-        $this->response = $application->handle($_SERVER['REQUEST_URI'] ?? '/') ?: null;
-        return $this->response ? $this->response->getContent() : null;
+        $response = $application->handle($_SERVER['REQUEST_URI'] ?? '/');
+        $this->response = $response instanceof ResponseInterface ? $response : null;
+        return $this->response?->getContent();
     }
     
     /**

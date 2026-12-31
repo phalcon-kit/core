@@ -33,6 +33,7 @@ use PhalconKit\Ws\Router as WsRouter;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'router';
     
     /**

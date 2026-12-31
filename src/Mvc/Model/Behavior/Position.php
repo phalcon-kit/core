@@ -114,6 +114,8 @@ class Position extends Behavior
                         ));
                     }
 
+                    // Same class as $model, which is an EntityInterface.
+                    /** @psalm-suppress UndefinedInterfaceMethod */
                     $lastPosition = (int)$lastRecord->readAttribute($field);
                     $model->writeAttribute($field, $lastPosition + 1);
                 }

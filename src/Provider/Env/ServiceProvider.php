@@ -25,6 +25,7 @@ use PhalconKit\Support\Env;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'env';
     
     /**

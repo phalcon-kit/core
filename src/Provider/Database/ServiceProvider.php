@@ -45,6 +45,7 @@ class ServiceProvider extends AbstractServiceProvider
      */
     protected ?string $driverName = null;
 
+    #[\Override]
     protected string $serviceName = 'db';
 
     /**

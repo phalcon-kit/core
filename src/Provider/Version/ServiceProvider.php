@@ -25,6 +25,7 @@ use PhalconKit\Support\Version;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'version';
     
     /**

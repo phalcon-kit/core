@@ -15,7 +15,9 @@ namespace PhalconKit\Modules\Oauth2\Controllers;
 
 class ClientController extends AbstractController
 {
+    #[\Override]
     public string $providerName = self::PROVIDER_CLIENT;
     
+    #[\Override]
     public string $sessionKey = 'oauth2-client-state';
 }

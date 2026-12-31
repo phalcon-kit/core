@@ -18,6 +18,7 @@ use PhalconKit\Modules\Cli\Task;
 
 class CacheTask extends Task
 {
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli cache clear

@@ -15,7 +15,9 @@ namespace PhalconKit\Modules\Oauth2\Controllers;
 
 class InstagramController extends AbstractController
 {
+    #[\Override]
     public string $providerName = self::PROVIDER_INSTAGRAM;
     
+    #[\Override]
     public string $sessionKey = 'oauth2-instagram-state';
 }

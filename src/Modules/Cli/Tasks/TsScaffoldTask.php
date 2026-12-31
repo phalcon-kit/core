@@ -32,6 +32,7 @@ use PhalconKit\Support\Slug;
  */
 class TsScaffoldTask extends Task
 {
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli ts-scaffold <action> [<params>...] [--force] [--table=<table>] [--directory=<directory>] [--namespace=<namespace>]
@@ -472,8 +473,8 @@ EOT;
         $relatedMapItems = [];
         if (!empty($related['data'])) {
             foreach ($related['data'] as $key => $value) {
+                assert(is_string($value));
                 $type = str_replace('[]', '', $value);
-                assert(is_string($type));
                 $relatedMapItems [] = '';
                 $relatedMapItems [] = '  @Type(() => ' . $type . ')';
                 $relatedMapItems [] = '  ' . $key . '!: ' . $value . ';';

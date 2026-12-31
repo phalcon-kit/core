@@ -27,6 +27,7 @@ use PhalconKit\Ws\WebSocket;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'webSocket';
     
     /**

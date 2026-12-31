@@ -25,6 +25,7 @@ use joshtronic\LoremIpsum;
  */
 class ServiceProvider extends AbstractServiceProvider
 {
+    #[\Override]
     protected string $serviceName = 'loremIpsum';
     
     /**

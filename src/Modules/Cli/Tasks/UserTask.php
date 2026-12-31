@@ -20,6 +20,7 @@ class UserTask extends Task
 {
     use UserTrait;
 
+    #[\Override]
     public string $cliDoc = <<<DOC
 Usage:
   phalcon-kit cli user <action> [--password-stdin] [<params> ...]

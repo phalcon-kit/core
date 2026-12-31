@@ -15,5 +15,6 @@ namespace PhalconKit\Modules\Ws;
 
 class Module extends \PhalconKit\Ws\Module
 {
+    #[\Override]
     public string $name = self::NAME_WS;
 }
