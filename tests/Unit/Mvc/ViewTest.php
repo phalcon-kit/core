@@ -67,9 +67,9 @@ class ViewTest extends AbstractUnit
     public function testMinifyKeepsContentThatIsNotValidUtf8(): void
     {
         $view = new View();
-        $view->setContent("<p>caf\xE9  ok</p>");
+        $view->setContent("  <p>caf\xE9  ok</p>\n");
 
-        $this->assertSame("<p>caf\xE9  ok</p>", $view->getContent(true));
+        $this->assertSame("  <p>caf\xE9  ok</p>\n", $view->getContent(true));
     }
 
     public function testRenderFallsBackToSluggedTemplateName(): void

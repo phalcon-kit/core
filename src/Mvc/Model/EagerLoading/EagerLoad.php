@@ -219,7 +219,7 @@ final class EagerLoad
 
         if ($isManyToManyForMany) {
             foreach ($builder->getQuery()->execute() as $record) {
-                assert($record instanceof EntityInterface);
+                $record = $this->requireModel($record);
 
                 $referencedKey = $this->getRelationKey($record, $relReferencedField);
                 if ($referencedKey !== null) {
@@ -255,8 +255,8 @@ final class EagerLoad
             if ($subjectCount === 1) {
                 // Keep all records in memory
                 foreach ($builder->getQuery()->execute() as $record) {
+                    $record = $this->requireModel($record);
                     if ($isThrough) {
-                        assert($record instanceof EntityInterface);
                         $referencedKey = $this->getRelationKey($record, $relReferencedField);
 
                         if ($referencedKey === null) {
@@ -289,8 +289,8 @@ final class EagerLoad
 
                 // Keep all records in memory
                 foreach ($builder->getQuery()->execute() as $record) {
+                    $record = $this->requireModel($record);
                     $records[] = $record;
-                    assert($record instanceof EntityInterface);
                     $referencedKey = $this->getRelationKey($record, $relReferencedField);
                     if ($referencedKey === null) {
                         continue;
@@ -319,9 +319,6 @@ final class EagerLoad
             }
         }
 
-        // Constraints that select columns return Row objects, which are valid
-        // relation values but cannot be the subject of a nested eager load.
-        /** @psalm-suppress InvalidPropertyAssignmentValue */
         $this->subject = $records;
 
         return $this;
@@ -366,6 +363,23 @@ final class EagerLoad
             throw new RuntimeException(sprintf(
                 'Expected eager-loading subject to implement "%s"; got "%s".',
                 EntityInterface::class,
+                get_debug_type($record)
+            ));
+        }
+
+        return $record;
+    }
+
+    /**
+     * Relation queries must return full models, which nested loads need.
+     *
+     * @throws RuntimeException When a query returned another kind of row.
+     */
+    private function requireModel(mixed $record): ModelInterface&EntityInterface
+    {
+        if (!$record instanceof ModelInterface || !$record instanceof EntityInterface) {
+            throw new RuntimeException(sprintf(
+                'Expected eager-loading query to return models; got "%s".',
                 get_debug_type($record)
             ));
         }

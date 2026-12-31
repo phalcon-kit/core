@@ -15,6 +15,7 @@ namespace PhalconKit\Tests\Unit\Config;
 
 use PhalconKit\Tests\Unit\AbstractUnit;
 use PhalconKit\Config\Config;
+use PhalconKit\Exception\InvalidArgumentException;
 
 class ConfigTest extends AbstractUnit
 {
@@ -128,12 +129,17 @@ class ConfigTest extends AbstractUnit
 
     public function testMergeAppendRejectsInvalidDataType(): void
     {
-        $config = new Config();
+        $config = new Config(['keep' => 1]);
 
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Invalid data type for merge.');
+        try {
+            $config->merge('invalid', true);
+            $this->fail('Expected invalid merge data to be rejected.');
+        }
+        catch (InvalidArgumentException $exception) {
+            $this->assertSame('Invalid data type for merge.', $exception->getMessage());
+        }
 
-        $config->merge('invalid', true);
+        $this->assertSame(['keep' => 1], $config->toArray());
     }
 
     public function testGetDateTimeUsesProvidedBaseDate(): void

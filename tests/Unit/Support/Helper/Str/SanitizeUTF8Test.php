@@ -48,4 +48,9 @@ class SanitizeUTF8Test extends AbstractUnit
 
         $this->assertSame('abc', $sanitize('abc123', '[0-9]'));
     }
+
+    public function testInvokeKeepsZero(): void
+    {
+        $this->assertSame('0', (new SanitizeUTF8())('0'));
+    }
 }

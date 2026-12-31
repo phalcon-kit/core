@@ -38,4 +38,9 @@ class RemoveNonPrintableTest extends AbstractUnit
 
         $this->assertSame('abc--def', $remove("abc\r\ndef", '[[:cntrl:]]', '-'));
     }
+
+    public function testInvokeKeepsZero(): void
+    {
+        $this->assertSame('0', (new RemoveNonPrintable())('0'));
+    }
 }

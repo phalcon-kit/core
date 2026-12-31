@@ -72,7 +72,8 @@ class Config extends \Phalcon\Config\Config implements ConfigInterface
      * data where applications need to extend list values instead of replacing
      * the whole list.
      *
-     * @param mixed $toMerge Array or config data to merge into this config.
+     * @param array|PhalconConfigInterface $toMerge Data to merge into this
+     *     config.
      * @param bool $append Use PhalconKit append-aware merge semantics.
      *
      * @return PhalconConfigInterface The current mutated config instance.
@@ -87,14 +88,16 @@ class Config extends \Phalcon\Config\Config implements ConfigInterface
             return parent::merge($toMerge);
         }
         
-        $source = $this->toArray();
-        $this->clear();
         $toMerge = $toMerge instanceof PhalconConfigInterface ? $toMerge->toArray() : $toMerge;
         
+        // The native signature accepts any value, so check it before clearing.
+        /** @psalm-suppress DocblockTypeContradiction */
         if (!is_array($toMerge)) {
             throw new InvalidArgumentException('Invalid data type for merge.');
         }
         
+        $source = $this->toArray();
+        $this->clear();
         $result = $this->internalMergeAppend($source, $toMerge);
         $this->init($result);
         return $this;

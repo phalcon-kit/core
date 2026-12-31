@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PhalconKit\Mvc\Router;
 
 use Phalcon\Mvc\Router\Group as RouterGroup;
+use Phalcon\Mvc\Router\Route;
 use PhalconKit\Exception\InvalidArgumentException;
 use PhalconKit\Support\Slug;
 
@@ -56,7 +57,8 @@ class ModuleRoute extends RouterGroup
         if (isset($hostname)) {
             $this->setHostname($hostname);
         }
-        parent::__construct($paths);
+        // A native group ignores string paths, so convert them to an array.
+        parent::__construct(is_string($paths) ? Route::getRoutePaths($paths) : $paths);
     }
     
     /**
@@ -77,9 +79,8 @@ class ModuleRoute extends RouterGroup
             }
             $module = '';
         }
-
         
-        $mainRoutePrefix = $hostname ? '' : '/' . $module;
+        $mainRoutePrefix = $hostname || $module === '' ? '' : '/' . $module;
         $mainNamePrefix = $hostname ? Slug::generate($hostname) : $module;
         
         $routePrefix = $mainRoutePrefix;

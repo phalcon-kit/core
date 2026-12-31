@@ -205,6 +205,24 @@ final class PasswordResetSecurityTest extends TestCase
         self::assertSame(0, $this->state->claims);
     }
 
+    #[DataProvider('missingPasswords')]
+    public function testRedemptionWithoutPasswordChangesNothing(array $password): void
+    {
+        $token = $this->issue();
+        $before = [$this->state->dbRecord, $this->state->dbPassword, $this->state->saves];
+
+        $result = $this->identity->reset(['email' => 'synthetic@example.test', 'resetToken' => $token] + $password);
+
+        self::assertSame('password', $result['messages'][0]->getField());
+        self::assertSame($before, [$this->state->dbRecord, $this->state->dbPassword, $this->state->saves]);
+        self::assertSame(0, $this->state->claims);
+    }
+
+    public static function missingPasswords(): array
+    {
+        return ['missing' => [[]], 'null' => [['password' => null]], 'empty' => [['password' => '']]];
+    }
+
     public static function failedWrites(): array
     {
         return [['failSave'], ['throwSave'], ['failCommit']];

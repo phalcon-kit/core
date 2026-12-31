@@ -38,7 +38,8 @@ class SanitizeUTF8
         $encoding = mb_detect_encoding($string, ['UTF-8', 'ISO-8859-1', 'Windows-1252'], true) ?: 'UTF-8';
         
         // Convert safely to UTF-8; mb_convert_encoding can return false
-        $string = mb_convert_encoding($string, 'UTF-8', $encoding) ?: '';
+        $converted = mb_convert_encoding($string, 'UTF-8', $encoding);
+        $string = is_string($converted) ? $converted : '';
         
         // Remove invalid UTF-8 characters
         // PCRE reads `\xA0-\xFF` differently, so callers' multibyte patterns
@@ -46,6 +47,6 @@ class SanitizeUTF8
         /** @psalm-suppress DeprecatedFunction */
         $sanitized = mb_ereg_replace($invalidUtf8Regex, '', $string);
         
-        return $sanitized ?: '';
+        return is_string($sanitized) ? $sanitized : '';
     }
 }

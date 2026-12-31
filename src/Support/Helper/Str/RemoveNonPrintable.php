@@ -37,6 +37,8 @@ class RemoveNonPrintable
         // PCRE reads `\xA0-\xFF` differently, so callers' multibyte patterns
         // cannot be passed to preg_replace() unchanged.
         /** @psalm-suppress DeprecatedFunction */
-        return mb_ereg_replace($nonPrintableRegex, $replacement, $string) ?: '';
+        $result = mb_ereg_replace($nonPrintableRegex, $replacement, $string);
+
+        return is_string($result) ? $result : '';
     }
 }

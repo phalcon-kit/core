@@ -15,7 +15,7 @@ history, the old changelog, and committed file changes. Older Zemit-era entries
 are summarized where the commit history is too granular to be useful as
 release notes.
 
-## Unreleased
+## 4.3.1 - 2026-12-31
 
 ### Changed
 
@@ -24,14 +24,24 @@ release notes.
   report in GitHub Actions exits with 0 even when it finds errors.
 - Declare the `filter` extension that Core already uses, and suggest `openssl`
   for the crypt service.
-- Throw `InvalidArgumentException` for a `ModuleRoute` without a module or a
-  hostname, and `ServiceException` for a router without a config or a default
-  DI container. Both failed with an unrelated PHP error before.
+- Report missing requirements with PhalconKit exceptions instead of unrelated
+  PHP errors: `ModuleRoute` without a module or a hostname, `Router` without a
+  config or a default DI container, `fire()` and eager loading without a default
+  DI container, and `subCount()` when the database returns no result.
+- Reject eager-loading queries that do not return full models.
 
 ### Fixed
 
-- Return the unminified page when `View::getContent()` minifies content that is
-  not valid UTF-8. It returned an empty page before.
+- Return the page unchanged when `View::getContent()` cannot minify it because
+  it is not valid UTF-8. It returned an empty page before.
+- Match controller, action, and locale URLs for a `ModuleRoute` with an empty
+  module name. Their patterns started with `//`, so only `/` matched.
+- Apply string paths such as `Blog::Show::detail` in `ModuleRoute`. They failed
+  with a `TypeError` before.
+- Keep the current values when `Config::merge()` rejects invalid data in append
+  mode. They were cleared before.
+- Keep the text `0` in the `removeNonPrintable` and `sanitizeUTF8` helpers, which
+  exports use. It became an empty string before.
 
 ## 4.3.0 - 2026-12-31
 

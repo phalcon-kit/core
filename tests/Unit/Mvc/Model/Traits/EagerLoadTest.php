@@ -439,6 +439,31 @@ class EagerLoadTest extends AbstractUnit
         }
     }
 
+    public function testLoaderReportsMissingDefaultContainer(): void
+    {
+        $this->newEagerLoadModelsManager();
+        $root = new ModelBehaviorDouble();
+        $root->id = 1;
+        $loader = new Loader($root, ['Children']);
+        Di::reset();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Eager loading requires a default DI container.');
+
+        $this->buildEagerLoadTree($loader);
+    }
+
+    public function testEagerLoadNodeRejectsRowsThatAreNotModels(): void
+    {
+        $node = new ReflectionClass(EagerLoadNode::class);
+        $instance = $node->newInstanceWithoutConstructor();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Expected eager-loading query to return models; got "Phalcon\\Mvc\\Model\\Row".');
+
+        $node->getMethod('requireModel')->invoke($instance, new \Phalcon\Mvc\Model\Row());
+    }
+
     public function testLoadRejectsInvalidTraitHost(): void
     {
         $this->expectException(LogicException::class);

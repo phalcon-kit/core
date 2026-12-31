@@ -144,8 +144,8 @@ class View extends \Phalcon\Mvc\View
         ], ['', '', ' ', ''], $content);
         
         // Normalize and return
-        // A null result means the content is not valid UTF-8: keep it unminified
-        // instead of returning an empty page.
-        return trim(is_string($result) ? $result : $content);
+        // Minification fails on content that is not valid UTF-8: return it
+        // unchanged instead of an empty page.
+        return is_string($result) ? trim($result) : $content;
     }
 }

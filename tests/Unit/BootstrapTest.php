@@ -37,6 +37,7 @@ use PhalconKit\Tests\Unit\Bootstrap\Fixtures\BootstrapWebSocketDouble;
 use PhalconKit\Tests\Unit\Bootstrap\Fixtures\LightweightBootstrap;
 use PhalconKit\Tests\Unit\Events\Fixtures\ConfiguredEventListenerState;
 use PhalconKit\Tests\Unit\Events\Fixtures\ConfiguredHighPriorityListener;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Class BootstrapTest
@@ -465,6 +466,25 @@ class BootstrapTest extends AbstractUnit
         } finally {
             $_SERVER = $server;
         }
+    }
+
+    #[DataProvider('booleanResponses')]
+    public function testHandleApplicationReturnsNullForBooleanResponses(bool $response): void
+    {
+        $application = $this->createStub(\PhalconKit\Mvc\Application::class);
+        $application->method('handle')->willReturn($response);
+        $bootstrap = new LightweightBootstrap(Bootstrap::MODE_MVC, new Di());
+
+        $this->assertNull($bootstrap->handleApplication($application));
+        $this->assertNull($bootstrap->response);
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function booleanResponses(): array
+    {
+        return ['handled without response' => [true], 'cancelled' => [false]];
     }
 
     public function testRunRejectsUnsupportedMode(): void
