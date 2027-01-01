@@ -10,7 +10,7 @@ Install the optional dependencies in your application's production dependency
 graph:
 
 ```bash
-composer require 'openai-php/client:^0.21.0' 'guzzlehttp/guzzle:^8.2.0'
+composer require 'openai-php/client:^1.1' 'guzzlehttp/guzzle:^8.8.1'
 ```
 
 Core lists these packages as suggestions and development dependencies. Installing
@@ -104,10 +104,12 @@ $di->setShared('openAiStreamHandler', fn (): Closure =>
 
 ## Capture Responses Usage
 
-SDK response objects expose the fields supported by the installed SDK. In
-`openai-php/client` 0.21, serializing Responses usage omits cache-write counters.
-Applications that need these counters can opt into
-`PhalconKit\OpenAi\UsageCapture` without changing SDK response types.
+SDK response objects expose the fields supported by the installed SDK. Since
+`openai-php/client` 1.0, `$response->usage` includes the cache-write counters;
+0.22 and earlier omit them. Use the SDK's own usage object when it has what you
+need. Opt into `PhalconKit\OpenAi\UsageCapture` when you stay on an older SDK,
+or when billing code needs the raw counters with a validity flag, separate from
+the SDK's response types.
 
 Wire a shared capture store to both transports. The `openAiUsageCapture` service
 name in this example is application-owned; Core does not register it:

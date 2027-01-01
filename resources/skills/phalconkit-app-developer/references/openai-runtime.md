@@ -67,8 +67,8 @@ falls back to the alias. Prefer canonical keys in new app config.
 
 `openai-php/client` and Guzzle are suggested/dev packages in Core. Applications
 using the default provider transports need both in their production Composer
-graph. The current package constraints are `openai-php/client ^0.21.0` and
-`guzzlehttp/guzzle ^8.2.0`. Applications supplying both transports can use a
+graph. The current package constraints are `openai-php/client ^1.1` and
+`guzzlehttp/guzzle ^8.8.1`. Applications supplying both transports can use a
 different PSR-18 client.
 
 Check the app's `composer.json` before adding runtime code:
@@ -83,8 +83,9 @@ workflow before enabling the provider.
 
 ## Responses Usage Capture
 
-SDK 0.21's typed Responses usage omits cache-write fields. Applications needing
-those counters can opt into `PhalconKit\OpenAi\UsageCapture` and
+Since SDK 1.0, typed Responses usage includes the cache-write fields; 0.22 and
+earlier omit them. Applications on an older SDK, or needing raw counters with a
+validity flag for billing, can opt into `PhalconKit\OpenAi\UsageCapture` and
 `UsageCaptureHttpClient` without replacing SDK response objects.
 
 Share one `UsageCapture` instance between the HTTP decorator and

@@ -15,6 +15,18 @@ history, the old changelog, and committed file changes. Older Zemit-era entries
 are summarized where the commit history is too granular to be useful as
 release notes.
 
+## Unreleased
+
+### Changed
+
+- Suggest and test with `openai-php/client` `^1.1`. Core's `openAi` service
+  works unchanged. Version 1.0 adds methods to `ClientContract`, so update your
+  own implementations or fakes of it, and it includes cache-write counters in
+  Responses usage.
+- Correct the package versions in the OpenAI guide and skill, which still named
+  0.21.
+- Run static analysis in CI with Psalm 7.62.0.
+
 ## 4.3.2 - 2026-12-31
 
 ### Changed

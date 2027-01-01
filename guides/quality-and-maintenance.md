@@ -8,17 +8,17 @@ Use PHP 8.5+, Phalcon 5.25.x, Composer 2.10+, and the extensions declared in
 `composer.json`. The QA wrappers call executables on `PATH`; installing this
 package's development dependencies does not install every analyzer or PHPUnit.
 
-The maintenance checks were verified with PHPUnit 12.5.34, PHPStan 2.2.9,
-Psalm 7.61.0, and PHPCS 4.0.4. One reproducible local setup is to keep each tool's
+The maintenance checks were verified with PHPUnit 13.5.7, PHPStan 2.4.1,
+Psalm 7.62.0, and PHPCS 4.0.5. One reproducible local setup is to keep each tool's
 Composer dependencies isolated from the library and from the other tools:
 
 ```shell
 qa_tools="$HOME/.local/share/phalcon-kit-qa"
 mkdir -p "$qa_tools"/{phpunit,phpstan,psalm,phpcs}
-composer --working-dir="$qa_tools/phpunit" require phpunit/phpunit:12.5.34
-composer --working-dir="$qa_tools/phpstan" require phpstan/phpstan:2.2.9
-composer --working-dir="$qa_tools/psalm" require vimeo/psalm:7.61.0
-composer --working-dir="$qa_tools/phpcs" require squizlabs/php_codesniffer:4.0.4
+composer --working-dir="$qa_tools/phpunit" require phpunit/phpunit:13.5.7
+composer --working-dir="$qa_tools/phpstan" require phpstan/phpstan:2.4.1
+composer --working-dir="$qa_tools/psalm" require vimeo/psalm:7.62.0
+composer --working-dir="$qa_tools/phpcs" require squizlabs/php_codesniffer:4.0.5
 export PATH="$qa_tools/phpunit/vendor/bin:$qa_tools/phpstan/vendor/bin:$qa_tools/psalm/vendor/bin:$qa_tools/phpcs/vendor/bin:$PWD/vendor/bin:$PATH"
 composer install
 composer skeleton
